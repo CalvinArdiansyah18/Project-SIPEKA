@@ -729,10 +729,10 @@ SELECT un.id_unit, v.nama, v.email,
        'unit'::role_user
 FROM (
     VALUES
-        ('Sekjur',      'Petugas Sekjur',   'sekjur@sipeka.test'),
-        ('Admin Prodi', 'Admin Prodi TI',   'adminprodi@sipeka.test'),
-        ('Kajur',       'Ketua Jurusan',    'kajur@sipeka.test'),
-        ('KPS',         'Koordinator Prodi', 'kps@sipeka.test')
+        ('Sekjur',      'Petugas Sekjur',   'sekjur@unit.sipeka'),
+        ('Admin Prodi', 'Admin Prodi TI',   'adminprodi@unit.sipeka'),
+        ('Kajur',       'Ketua Jurusan',    'kajur@unit.sipeka'),
+        ('KPS',         'Koordinator Prodi', 'kps@unit.sipeka')
 ) AS v(nama_unit, nama, email)
 JOIN unit un ON un.nama_unit = v.nama_unit;
 
