@@ -1,5 +1,11 @@
 <?php
-require_once __DIR__ . '/../../vendor/autoload.php';
+// Autoload Composer bersifat opsional: bila dependensi belum terpasang,
+// notifikasi email dilewati tanpa mematikan seluruh request API.
+$sipekaAutoload = __DIR__ . '/../../vendor/autoload.php';
+if (is_file($sipekaAutoload)) {
+    require_once $sipekaAutoload;
+}
+
 require_once __DIR__ . '/env.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -14,6 +20,11 @@ function kirimEmailSipeka(
     string $subjek,
     string $pesan
 ): bool {
+    if (!class_exists(PHPMailer::class)) {
+        error_log('Notifikasi email SIPEKA dilewati: PHPMailer tidak terpasang (jalankan composer install).');
+        return false;
+    }
+
     if (strtolower(env_atau('MAIL_ENABLED', 'false')) !== 'true') {
         return false;
     }
