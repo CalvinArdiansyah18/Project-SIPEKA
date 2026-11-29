@@ -16,7 +16,7 @@ require __DIR__ . '/../../includes/auth-guard.php';
   <!-- Mobile Topbar -->
   <div class="mobile-topbar">
     <div class="topbar-brand">
-      <div class="logo-badge logo-badge--sm"><img src="../../assets/images/logo/Jti.webp" alt="Logo SIPEKA"
+      <div class="logo-badge logo-badge--sm"><img src="../../assets/images/logo/JTI.webp" alt="Logo SIPEKA"
           class="logo-JTI"></div>
       <span class="topbar-title">SIPEKA</span>
     </div>
@@ -36,7 +36,7 @@ require __DIR__ . '/../../includes/auth-guard.php';
     <aside class="app-sidebar">
       <div>
         <div class="sidebar-logo">
-          <div class="logo-badge"><img src="../../assets/images/logo/Jti.webp" alt="Logo SIPEKA" class="logo-JTI"></div>
+          <div class="logo-badge"><img src="../../assets/images/logo/JTI.webp" alt="Logo SIPEKA" class="logo-JTI"></div>
           <div class="logo-text">
             <h1>SIPEKA</h1>
             <p>Sistem Pengaduan Kampus</p>

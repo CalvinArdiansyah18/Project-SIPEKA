@@ -224,3 +224,50 @@
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Responsif: tablet & HP
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .modal-dialog {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .toast-container {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .toast {
+    width: 100%;
+  }
+
+  .modal-dialog {
+    width: calc(100% - 1.5rem);
+    max-height: 92vh;
+    padding: 1.15rem;
+  }
+
+  .modal-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+  }
+
+  .modal-header h3 {
+    font-size: 1.1rem;
+  }
+
+  .modal-actions,
+  .prompt-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-actions .btn-primary,
+  .modal-actions .btn-detail,
+  .prompt-actions .btn-primary {
+    flex: 1 1 100%;
+  }
+}

@@ -29,22 +29,24 @@
 
 .logo-badge-1,
 .logo-badge-2 {
-  background: var(--accent-orange);
-  color: var(--white);
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 1.25rem;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+  overflow: hidden;
+  background: var(--white);
+  padding: 6px;
+  box-shadow: 0 4px 12px rgba(15, 39, 68, 0.25);
 }
 
 .auth-logo-img {
-  width: 450%;
-  height: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* Ukuran judul hero berbeda dari sidebar */
@@ -177,5 +179,100 @@
   .form-grid-2 {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsif: tablet
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .auth-hero {
+    flex-basis: 45%;
+    padding: 2.25rem 2rem;
+  }
+
+  .auth-hero-body h2 {
+    font-size: 1.75rem;
+  }
+
+  .auth-form-side {
+    padding: 2rem 1.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsif: HP / layar kecil — hero menjadi banner ringkas di atas form
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .auth-wrapper {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .auth-hero {
+    flex: 0 0 auto;
+    min-height: auto;
+    padding: 1.25rem;
+    background-attachment: scroll;
+    background-position: center;
+    border-bottom: 3px solid var(--accent-orange);
+  }
+
+  .auth-hero-body,
+  .auth-hero-footer {
+    display: none;
+  }
+
+  .auth-hero-header .logo-group {
+    gap: 14px;
+  }
+
+  .logo-badge-1 {
+    width: 46px;
+    height: 46px;
+  }
+
+  .auth-hero .logo-text h1 {
+    font-size: 1.35rem;
+  }
+
+  .auth-form-side {
+    flex: 1;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.75rem 1rem 2.5rem;
+  }
+
+  .auth-card,
+  .register-card {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-hero {
+    padding: 1rem;
+  }
+
+  .logo-badge-1 {
+    width: 42px;
+    height: 42px;
+  }
+
+  .auth-hero .logo-text h1 {
+    font-size: 1.2rem;
+  }
+
+  .auth-form-side {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .auth-card-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-card-header h2 {
+    font-size: 1.5rem;
   }
 }
