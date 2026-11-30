@@ -1,0 +1,14 @@
+
+Options -Indexes
+
+# Lindungi file tersembunyi
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Lindungi folder internal
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(DB|vendor|backend/config)(/|$) - [F,L,NC]
+    RewriteRule ^(composer\.(json|lock)|Dockerfile|README\.md)$ - [F,L,NC]
+</IfModule>

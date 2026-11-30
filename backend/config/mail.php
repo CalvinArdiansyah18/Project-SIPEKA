@@ -1,18 +1,15 @@
 
 <?php
-// Autoload Composer tetap dipertahankan untuk dependensi aplikasi lainnya.
-$sipekaAutoload = __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__ . '/../../vendor/autoload.php';
 
-if (is_file($sipekaAutoload)) {
-    require_once $sipekaAutoload;
-}
+use PHPMailer\PHPMailer\PHPMailer;
 
-require_once __DIR__ . '/env.php';
+$dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__, 2));
+$dotenv->safeLoad();
 
 /**
- * Mengirim email notifikasi SIPEKA melalui Resend API.
- * Menggunakan HTTPS sehingga tidak membutuhkan koneksi SMTP.
- * Kegagalan email tidak menggagalkan proses utama aplikasi.
+ * Mengirim email notifikasi SIPEKA.
+ * Kegagalan email tidak akan menggagalkan proses utama aplikasi.
  */
 function kirimEmailSipeka(
     string $tujuan,
@@ -20,8 +17,7 @@ function kirimEmailSipeka(
     string $subjek,
     string $pesan
 ): bool {
-
-    if (strtolower(env_atau('MAIL_ENABLED', 'false')) !== 'true') {
+    if (strtolower($_ENV['MAIL_ENABLED'] ?? 'false') !== 'true') {
         return false;
     }
 
@@ -30,32 +26,33 @@ function kirimEmailSipeka(
         return false;
     }
 
-    $apiKey = env_atau('RESEND_API_KEY', '');
-    $fromEmail = env_atau('RESEND_FROM_EMAIL', '');
-    $fromName = env_atau('MAIL_FROM_NAME', 'SIPEKA');
-
-    if ($apiKey === '' || $fromEmail === '') {
-        error_log('Konfigurasi Resend SIPEKA belum lengkap.');
-        return false;
-    }
-
-    if (!filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
-        error_log('Alamat pengirim Resend SIPEKA tidak valid.');
-        return false;
-    }
-
     try {
-        $namaAman = htmlspecialchars(
-            $nama,
-            ENT_QUOTES,
-            'UTF-8'
+        $mail = new PHPMailer(true);
+
+        $mail->isSMTP();
+        $mail->Host = $_ENV['MAIL_HOST'] ?? 'smtp.gmail.com';
+        $mail->SMTPAuth = true;
+        $mail->Username = $_ENV['MAIL_USERNAME'] ?? '';
+        $mail->Password = $_ENV['MAIL_PASSWORD'] ?? '';
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = (int)($_ENV['MAIL_PORT'] ?? 587);
+
+        $mail->CharSet = 'UTF-8';
+        $mail->setFrom(
+            $_ENV['MAIL_FROM_EMAIL'] ?? '',
+            $_ENV['MAIL_FROM_NAME'] ?? 'SIPEKA'
         );
 
+        $mail->addAddress($tujuan, $nama);
+        $mail->isHTML(true);
+        $mail->Subject = $subjek;
+
+        $namaAman = htmlspecialchars($nama, ENT_QUOTES, 'UTF-8');
         $pesanAman = nl2br(
             htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8')
         );
 
-        $html = "
+        $mail->Body = "
             <div style='font-family:Arial,sans-serif;line-height:1.6'>
                 <h2>Notifikasi SIPEKA</h2>
                 <p>Halo, {$namaAman}.</p>
@@ -68,78 +65,11 @@ function kirimEmailSipeka(
             </div>
         ";
 
-        $altBody = "Halo, {$nama}\n\n{$pesan}\n\n"
-            . "Silakan masuk ke aplikasi SIPEKA.";
+        $mail->AltBody = "Halo, {$nama}\n\n{$pesan}\n\nSilakan masuk ke aplikasi SIPEKA.";
 
-        $dataEmail = [
-            'from' => $fromName . ' <' . $fromEmail . '>',
-            'to' => [$tujuan],
-            'subject' => $subjek,
-            'html' => $html,
-            'text' => $altBody
-        ];
-
-        $jsonEmail = json_encode(
-            $dataEmail,
-            JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
-        );
-
-        if ($jsonEmail === false) {
-            error_log('Gagal membuat JSON email SIPEKA.');
-            return false;
-        }
-
-        $options = [
-            'http' => [
-                'method' => 'POST',
-                'header' => implode("\r\n", [
-                    'Content-Type: application/json',
-                    'Authorization: Bearer ' . $apiKey,
-                    'Accept: application/json'
-                ]),
-                'content' => $jsonEmail,
-                'timeout' => 20,
-                'ignore_errors' => true
-            ]
-        ];
-
-        $context = stream_context_create($options);
-
-        $response = @file_get_contents(
-            'https://api.resend.com/emails',
-            false,
-            $context
-        );
-
-        if ($response === false) {
-            error_log('Tidak dapat menghubungi Resend API SIPEKA.');
-            return false;
-        }
-
-        $statusCode = 0;
-
-        foreach ($http_response_header ?? [] as $header) {
-            if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $header, $matches)) {
-                $statusCode = (int) $matches[1];
-            }
-        }
-
-        if ($statusCode < 200 || $statusCode >= 300) {
-            error_log(
-                'Resend API SIPEKA gagal. HTTP Status: ' . $statusCode
-                . ' Response: ' . substr($response, 0, 1000)
-            );
-
-            return false;
-        }
-
-        return true;
-
+        return $mail->send();
     } catch (Throwable $e) {
-        error_log(
-            'Gagal mengirim email SIPEKA: ' . $e->getMessage()
-        );
-
+        error_log('Gagal mengirim email SIPEKA: ' . $e->getMessage());
         return false;
     }
 }
