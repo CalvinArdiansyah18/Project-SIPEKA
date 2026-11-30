@@ -158,8 +158,8 @@ CREATE TABLE laporan (
     status          status_laporan NOT NULL DEFAULT 'menunggu',
     tanggal_lapor   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT ck_laporan_judul CHECK (char_length(btrim(judul_laporan)) >= 5),
-    CONSTRAINT ck_laporan_kronologi CHECK (char_length(btrim(kronologi)) >= 20),
+    CONSTRAINT ck_laporan_judul CHECK (char_length(btrim(judul_laporan)) >= 10),
+    CONSTRAINT ck_laporan_kronologi CHECK (char_length(btrim(kronologi)) >= 10),
     CONSTRAINT fk_laporan_mahasiswa FOREIGN KEY (id_mahasiswa)
         REFERENCES mahasiswa (id_mahasiswa) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_laporan_kategori FOREIGN KEY (id_kategori)
