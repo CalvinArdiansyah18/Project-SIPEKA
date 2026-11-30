@@ -41,8 +41,8 @@ if ($id_kategori <= 0) {
     json_out(['message' => 'Kategori pengaduan wajib dipilih'], 400);
 }
 
-if (panjang_teks($judul) < 5 || panjang_teks($judul) > 150) {
-    json_out(['message' => 'Judul pengaduan harus 5-150 karakter'], 400);
+if (panjang_teks($judul) < 10 || panjang_teks($judul) > 150) {
+    json_out(['message' => 'Judul pengaduan harus 10-150 karakter'], 400);
 }
 
 if ($lokasi === '' || panjang_teks($lokasi) > 150) {
@@ -129,6 +129,22 @@ try {
 
     // Pastikan semua data berhasil disimpan
     $pdo->commit();
+
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    foreach ($path_tersimpan as $path) {
+        @unlink(folder_uploads() . '/' . $path);
+    }
+
+    // 23514 = pelanggaran CHECK (mis. judul/kronologi terlalu pendek)
+    if ($e->getCode() === '23514') {
+        json_out(['message' => 'Data laporan tidak memenuhi aturan validasi. Periksa kembali judul, kronologi, dan tanggal.'], 400);
+    }
+
+    throw $e;
 
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {

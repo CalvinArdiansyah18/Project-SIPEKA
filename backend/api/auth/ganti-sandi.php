@@ -1,7 +1,7 @@
 <?php
 // POST /backend/api/auth/ganti-sandi.php
 // Body JSON : { "sandi_lama": "...", "sandi_baru": "...", "konfirmasi": "..." }
-// Untuk semua peran (mahasiswa dan unit). Akun ditentukan dari SESSION.
+// Khusus mahasiswa; akun unit tidak dapat mengganti kata sandi. Akun ditentukan dari SESSION.
 //
 // Jawaban: { "message": "..." }  | 400 input salah / sandi lama salah
 
@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_out(['message' => 'Method tidak diizinkan, gunakan POST'], 405);
 }
 
-$user = butuh_login();
+$user = butuh_login('mahasiswa');
 
 $in = json_in();
 $lama = (string)($in['sandi_lama'] ?? '');

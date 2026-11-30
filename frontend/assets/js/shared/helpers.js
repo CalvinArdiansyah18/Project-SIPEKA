@@ -141,10 +141,10 @@ function relativeTime(iso) {
 }
 
 // Helper: SVG Empty State Generator
-function getEmptyStateHtml(title, description) {
+function getEmptyStateHtml(title, description, colspan = 7) {
     return `
     <tr>
-      <td colspan="7" style="text-align: center; padding: 3rem 1.5rem;">
+      <td colspan="${colspan}" style="text-align: center; padding: 3rem 1.5rem;">
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"/>

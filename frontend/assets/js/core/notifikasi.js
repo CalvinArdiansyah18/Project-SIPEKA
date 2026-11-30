@@ -34,7 +34,6 @@ function tujuanNotifikasi(n) {
     if (window.location.pathname.includes('/content/mahasiswa/')) return `riwayat.php?tiket=${t}`;
     switch (n.status_laporan) {
         case 'menunggu': return `verifikasi.php?tiket=${t}`;
-        case 'diproses':
         case 'dalam_penanganan': return `penanganan.php?tiket=${t}`;
         default: return `detail-selesai.php?tiket=${t}`;
     }
@@ -143,7 +142,7 @@ async function initNotifikasi() {
         gambar();
 
         if (baru.length) {
-            baru.slice(0, 2).forEach((n) => showToast(`${esc(n.judul)}: ${esc(n.pesan)}`, 'info'));
+            baru.slice(0, 2).forEach((n) => showToast(`${n.judul}: ${n.pesan}`, 'info'));
             bel.forEach((b) => {
                 b.tombol.classList.remove('is-ringing');
                 void b.tombol.offsetWidth;            // mulai ulang animasi

@@ -312,8 +312,8 @@ async function initBuatLaporanPage() {
         const tanggal = tglInput ? tglInput.value : '';
         const kronologi = document.getElementById('kronologi').value.trim();
 
-        if (judul.length < 5) {
-            showToast('Judul minimal 5 karakter.', 'error');
+        if (judul.length < 10) {
+            showToast('Judul minimal 10 karakter.', 'error');
             document.getElementById('judul').focus();
             return;
         }

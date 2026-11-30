@@ -30,8 +30,6 @@ if ($id_unit === null) {
 //filter (daftar putih, bukan memasukkan input langsung ke SQL)
 $kondisiStatus = [
     'menunggu' => "v.status = 'menunggu'",
-    // 'proses' => "status IN ('diproses','dalam_penanganan')",
-    // 'diproses' => "status = 'diproses'",
     'dalam_penanganan' => "v.status = 'dalam_penanganan'",
     'selesai' => "v.status = 'selesai'",
     'ditolak' => "v.status = 'ditolak'",

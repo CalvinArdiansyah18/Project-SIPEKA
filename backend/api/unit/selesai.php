@@ -123,23 +123,11 @@ try {
         );
     }
 
-    if (!in_array(
-        $row['status'],
-        ['diproses', 'dalam_penanganan'],
-        true
-    )) {
+    if ($row['status'] !== 'dalam_penanganan') {
         $gagal(
             'Laporan sudah berstatus "' . $row['status']
                 . '" dan tidak bisa diselesaikan lagi.',
             409
-        );
-    }
-
-    // Tahap wajib: diproses -> dalam_penanganan
-    if ($row['status'] === 'diproses') {
-        $ubahStatus(
-            'dalam_penanganan',
-            'Penanganan dimulai oleh petugas unit.'
         );
     }
 

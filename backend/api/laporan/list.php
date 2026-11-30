@@ -3,8 +3,7 @@
 // Riwayat pengaduan milik mahasiswa yang sedang login.
 //
 // Parameter (opsional):
-//   status : all | menunggu | proses (diproses + dalam_penanganan) | diproses |
-//            dalam_penanganan | selesai | ditolak
+//   status : all | menunggu | dalam_penanganan | selesai | ditolak
 //   q      : kata kunci (no. tiket, judul, atau nama kategori)
 //   limit  : jumlah baris maksimal (default 100, maks 200)
 //

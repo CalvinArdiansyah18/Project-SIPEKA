@@ -33,7 +33,7 @@ async function initUnitDashboard() {
     const STATUS_PARAM = {
         'all': 'all',
         'Menunggu Validasi': 'menunggu',
-        'Dalam Penanganan': 'dalam_penanganan', // mencakup: diproses + dalam_penanganan
+        'Dalam Penanganan': 'dalam_penanganan',
         'Selesai': 'selesai',
         'Ditolak': 'ditolak'
     };

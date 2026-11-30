@@ -230,7 +230,6 @@ function renderHasilPenanganan(wadah, report, riwayat, penanganan) {
     ringkasan.className = 'hasil-ringkasan';
     const pesan = {
         menunggu: 'Laporan Anda menunggu validasi dari unit penanggung jawab.',
-        diproses: 'Laporan sudah divalidasi dan masuk antrean penanganan.',
         dalam_penanganan: 'Laporan sedang ditangani oleh unit penanggung jawab.',
         selesai: 'Penanganan laporan Anda telah selesai.',
         ditolak: 'Laporan Anda ditolak oleh unit penanggung jawab.'
