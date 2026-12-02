@@ -105,7 +105,7 @@ include __DIR__ . '/../../../includes/unit/layout-start.php';
                   <th>Data Pelapor</th>
                   <th>Keluhan Layanan Akademik</th>
                   <th>Tanggal</th>
-                  <th>Umur</th>
+                  <th>Durasi Laporan</th>
                   <th>Status</th>
                   <th>Aksi Tindakan</th>
                 </tr>
