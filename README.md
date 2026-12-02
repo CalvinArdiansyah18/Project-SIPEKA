@@ -67,6 +67,7 @@ Project-SIPEKA/
 │   ├── 01_skema_gabungan.sql         # Skema + semua migrasi
 │   ├── 02_migrasi_webp.sql           # Izinkan berkas WEBP
 │   ├── 03_seed_uji_sla.sql           # Data uji fitur SLA (opsional)
+│   ├── 04_migrasi_lupa_password.sql  # Migrasi tabel token reset (DB lama)
 │   ├── 90_supabase_all_in_one.sql    # Alternatif khusus Supabase
 │   └── sipeka_kamus_data.md          # Kamus data
 │
@@ -147,6 +148,9 @@ Di-require di baris pertama setiap endpoint. Menyediakan:
 | `auth/logout.php` | POST | Hapus sesi. |
 | `auth/profil.php` | GET | Profil pengguna yang sedang login. |
 | `auth/ganti-sandi.php` | POST | Ganti kata sandi. |
+| `auth/lupa-password.php` | POST | Kirim tautan reset kata sandi ke email (khusus mahasiswa). |
+| `auth/validasi-reset.php` | GET | Cek validitas token reset (`?token=`). |
+| `auth/reset-password.php` | POST | Atur ulang kata sandi memakai token. |
 | `auth/validasi.php` | GET | Cek status sesi/peran. |
 
 **laporan/**
@@ -263,6 +267,13 @@ pada database kosong (contoh nama: `db_sipeka`):
 psql -U postgres -h localhost -d db_sipeka -f DB/01_skema_gabungan.sql
 psql -U postgres -h localhost -d db_sipeka -f DB/02_migrasi_webp.sql
 psql -U postgres -h localhost -d db_sipeka -f DB/03_seed_uji_sla.sql   # opsional
+```
+
+Untuk database yang **sudah berjalan** dan belum memiliki tabel token reset
+kata sandi, jalankan migrasi berikut (tidak perlu reset ulang):
+
+```bash
+psql -U postgres -h localhost -d db_sipeka -f DB/04_migrasi_lupa_password.sql
 ```
 
 `DB/90_supabase_all_in_one.sql` adalah versi **alternatif all-in-one** untuk
