@@ -45,7 +45,7 @@ Project-SIPEKA/
 ├── backend/                          # Bagian backend (server-side)
 │   │
 │   ├── api/                          # Kumpulan endpoint API (JSON)
-│   │   ├── auth/                     # login, registrasi, logout, profil, ganti-sandi, validasi
+│   │   ├── auth/                     # login, registrasi, logout, profil, lupa/reset sandi, validasi
 │   │   ├── laporan/                  # create, list, detail, kategori, bukti
 │   │   ├── mahasiswa/                # dashboard
 │   │   ├── notifikasi/               # list, baca
@@ -147,7 +147,6 @@ Di-require di baris pertama setiap endpoint. Menyediakan:
 | `auth/registrasi.php` | POST | Registrasi akun mahasiswa. |
 | `auth/logout.php` | POST | Hapus sesi. |
 | `auth/profil.php` | GET | Profil pengguna yang sedang login. |
-| `auth/ganti-sandi.php` | POST | Ganti kata sandi. |
 | `auth/lupa-password.php` | POST | Kirim tautan reset kata sandi ke email (khusus mahasiswa). |
 | `auth/validasi-reset.php` | GET | Cek validitas token reset (`?token=`). |
 | `auth/reset-password.php` | POST | Atur ulang kata sandi memakai token. |
