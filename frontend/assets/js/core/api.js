@@ -323,16 +323,6 @@ window.sipekaAPI = {
     return { success: true, message: res.message, profil: res.profil };
   },
 
-  // Melempar Error (pesan dari server) jika sandi lama salah atau sandi baru tidak memenuhi aturan.
-  changePassword: async function (sandiLama, sandiBaru, konfirmasi) {
-    const res = await apiPostJson("auth/ganti-sandi.php", {
-      sandi_lama: sandiLama,
-      sandi_baru: sandiBaru,
-      konfirmasi: konfirmasi,
-    });
-    return { success: true, message: res.message };
-  },
-
   // Petugas unit menulis tanggapan untuk pelapor. Mengembalikan { message, tanggapan }.
   sendTanggapan: async function (noTiket, isi) {
     return apiPostJson("unit/tanggapan.php", { tiket: noTiket, isi: isi });
