@@ -151,6 +151,70 @@ window.sipekaAPI = {
     }
   },
 
+  // 2b. LUPA PASSWORD (kirim tautan reset ke email)
+  lupaPassword: async function (email) {
+    try {
+      const response = await fetch(`${API_BASE_PATH}/lupa-password.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        return { success: true, message: data.message };
+      }
+      return {
+        success: false,
+        message: data.message || "Gagal memproses permintaan.",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: "Terjadi kesalahan jaringan ke server.",
+      };
+    }
+  },
+
+  // 2c. CEK VALIDITAS TOKEN RESET
+  validasiReset: async function (token) {
+    const response = await fetch(
+      `${API_BASE_PATH}/validasi-reset.php?token=${encodeURIComponent(token)}`,
+      { method: "GET", credentials: "include" },
+    );
+    const data = await bacaRespons(response);
+    return !!data.valid;
+  },
+
+  // 2d. ATUR ULANG PASSWORD DENGAN TOKEN
+  resetPassword: async function (token, password, konfirmasi) {
+    try {
+      const response = await fetch(`${API_BASE_PATH}/reset-password.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          token: token,
+          password: password,
+          konfirmasi: konfirmasi,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        return { success: true, message: data.message };
+      }
+      return {
+        success: false,
+        message: data.message || "Gagal mengatur ulang kata sandi.",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: "Terjadi kesalahan jaringan ke server.",
+      };
+    }
+  },
+
   // 3. GET SESSION / CEK LOGIN (Menuju validasi.php)
   getSession: async function () {
     try {

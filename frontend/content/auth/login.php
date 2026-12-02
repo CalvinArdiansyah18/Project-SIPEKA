@@ -70,6 +70,9 @@
                 required
               >
             </div>
+            <div class="auth-help-row">
+              <a href="lupa-password.php" class="auth-help-link">Lupa password?</a>
+            </div>
           </div>
 
           <button type="submit" class="btn-primary">LOGIN</button>
