@@ -41,7 +41,8 @@ SET search_path = public, pg_temp;
 -- ---------------------------------------------------------------------
 DROP VIEW IF EXISTS v_ulasan_publik, v_rekap_unit, v_laporan_unit;
 
-DROP TABLE IF EXISTS ulasan_balasan,
+DROP TABLE IF EXISTS password_reset_tokens,
+                     ulasan_balasan,
                      ulasan,
                      notifikasi,
                      bukti_penanganan,
@@ -144,6 +145,23 @@ CREATE TABLE mahasiswa (
     CONSTRAINT fk_mahasiswa_user FOREIGN KEY (id_user)
         REFERENCES users (id_user) ON UPDATE CASCADE ON DELETE CASCADE
 );
+
+-- Token reset kata sandi (lupa password). Yang disimpan hanya HASH token,
+-- token asli hanya dikirim lewat email. Sekali pakai + kedaluwarsa.
+CREATE TABLE password_reset_tokens (
+    id_reset    INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_user     INT NOT NULL,
+    token_hash  CHAR(64) NOT NULL,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    used_at     TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_prt_token UNIQUE (token_hash),
+    CONSTRAINT fk_prt_user FOREIGN KEY (id_user)
+        REFERENCES users (id_user) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE INDEX idx_prt_user ON password_reset_tokens (id_user);
+CREATE INDEX idx_prt_expires ON password_reset_tokens (expires_at);
 
 -- Entitas inti. Unit penanggung jawab diturunkan lewat kategori.
 -- status = status TERKINI (disinkronkan otomatis oleh trigger dari riwayat_status).
