@@ -223,15 +223,6 @@
   background-color: var(--danger-hover);
 }
 
-.btn-navy {
-  background-color: var(--primary-navy);
-  box-shadow: 0 2px 6px rgba(15, 39, 68, 0.3);
-}
-
-.btn-navy:hover {
-  background-color: #0b1f37;
-}
-
 /* --------------------------------------------------------------------------
    Kartu statistik
    -------------------------------------------------------------------------- */

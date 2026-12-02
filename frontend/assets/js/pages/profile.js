@@ -120,44 +120,4 @@ async function initProfilePage() {
             }
         });
     }
-
-    // Handle Change Password Form (khusus mahasiswa; akun unit tidak dapat mengganti sandi)
-    if (!isUnit) {
-        const changePassForm = document.getElementById('changePasswordForm');
-        if (changePassForm) {
-            changePassForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const oldPass = document.getElementById('passLama').value;
-                const newPass = document.getElementById('passBaru').value;
-                const confirmPass = document.getElementById('passKonfirm').value;
-
-                if (!oldPass || !newPass) {
-                    showToast('Kata sandi lama dan baru wajib diisi.', 'error');
-                    return;
-                }
-
-                if (newPass.length < 8) {
-                    showToast('Kata sandi baru minimal 8 karakter.', 'error');
-                    return;
-                }
-
-                if (newPass !== confirmPass) {
-                    showToast('Konfirmasi kata sandi baru tidak cocok.', 'error');
-                    return;
-                }
-
-                const tombol = changePassForm.querySelector('button[type="submit"]');
-                if (tombol) tombol.disabled = true;
-                try {
-                    const res = await window.sipekaAPI.changePassword(oldPass, newPass, confirmPass);
-                    showToast(res.message || 'Kata sandi berhasil diperbarui!', 'success');
-                    changePassForm.reset();
-                } catch (error) {
-                    showToast(error.message || 'Gagal memperbarui kata sandi.', 'error');
-                } finally {
-                    if (tombol) tombol.disabled = false;
-                }
-            });
-        }
-    }
 }
