@@ -9,8 +9,9 @@ $DB_PORT = env_atau('DB_PORT', '5432');
 $DB_NAME = env_atau('DB_NAME', 'postgres');
 $DB_USER = env_atau('DB_USER');
 $DB_PASS = env_atau('DB_PASS');
+$DB_SSLMODE = env_atau('DB_SSLMODE', 'prefer');
 
-$dsn = "pgsql:host={$DB_HOST};port={$DB_PORT};dbname={$DB_NAME};sslmode=require";
+$dsn = "pgsql:host={$DB_HOST};port={$DB_PORT};dbname={$DB_NAME};sslmode={$DB_SSLMODE}";
 
 try {
     $pdo = new PDO(

@@ -178,6 +178,15 @@ require __DIR__ . '/../../includes/auth-guard.php';
             </table>
           </div>
         </div>
+
+        <!-- Pagination -->
+        <div class="pagination-row" id="riwayatPagination">
+          <span class="pagination-info" id="riwayatPaginationInfo"></span>
+          <div class="pagination-actions">
+            <button type="button" class="btn-detail btn-pagination" id="riwayatPrevPage" aria-label="Halaman sebelumnya" title="Halaman sebelumnya" disabled>&lsaquo;</button>
+            <button type="button" class="btn-detail btn-pagination" id="riwayatNextPage" aria-label="Halaman berikutnya" title="Halaman berikutnya" disabled>&rsaquo;</button>
+          </div>
+        </div>
       </div>
     </main>
   </div>

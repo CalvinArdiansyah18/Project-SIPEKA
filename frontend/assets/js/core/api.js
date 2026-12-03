@@ -287,7 +287,12 @@ window.sipekaAPI = {
 
   // filter: { status: 'all|menunggu|proses|selesai|ditolak', q: 'kata kunci' }
   getRiwayatLaporan: async function (filter = {}) {
-    return apiGet("laporan/list.php", { status: filter.status, q: filter.q });
+    return apiGet("laporan/list.php", {
+      status: filter.status,
+      q: filter.q,
+      page: filter.page,
+      per_page: filter.per_page,
+    });
   },
 
   getDetailLaporan: async function (noTiket) {
