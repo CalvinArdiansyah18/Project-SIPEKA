@@ -34,7 +34,7 @@ function kirimEmailSipeka(
         $mail->Username = $_ENV['MAIL_USERNAME'] ?? '';
         $mail->Password = $_ENV['MAIL_PASSWORD'] ?? '';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port = (int)($_ENV['MAIL_PORT'] ?? 587);
+        $mail->Port = (int) ($_ENV['MAIL_PORT'] ?? 587);
 
         $mail->CharSet = 'UTF-8';
         $mail->setFrom(
@@ -52,19 +52,137 @@ function kirimEmailSipeka(
         );
 
         $mail->Body = "
-            <div style='font-family:Arial,sans-serif;line-height:1.6'>
-                <h2>Notifikasi SIPEKA</h2>
-                <p>Halo, {$namaAman}.</p>
-                <p>{$pesanAman}</p>
-                <p>Silakan masuk ke aplikasi SIPEKA untuk melihat
-                informasi lebih lanjut.</p>
-                <hr>
-                <small>Email otomatis dari Sistem Pengaduan
-                Kampus (SIPEKA). Mohon tidak membalas email ini.</small>
-            </div>
-        ";
+    <table width='100%' align='center' cellpadding='0' cellspacing='0'
+           style='width:100%; background:#ffffff; border-collapse:collapse;'>
+                    <!-- BANNER HEADER -->
+                    <tr>
+                        <td background='https://project-sipeka.my.id/frontend/assets/images/backgrounds/gedungSipil.jpg' style='background-color:#1769aa; background-image:url(https://project-sipeka.my.id/frontend/assets/images/backgrounds/gedungSipil.jpg); background-position:center; background-size:cover; background-repeat:no-repeat; padding:40px 25px; text-align:center; color:#ffffff;'>
+                            <div style='font-size:25px;
+                                letter-spacing:3px; font-weight:bold;
+                                color:#dbeafe;'>
+                                SISTEM INFORMASI
+                            </div>
 
-        $mail->AltBody = "Halo, {$nama}\n\n{$pesan}\n\nSilakan masuk ke aplikasi SIPEKA.";
+                            <h1 style='margin:12px 0 5px;
+                                font-size:40px; color:#ffffff;
+                                letter-spacing:2px;'>
+                                SIPEKA
+                            </h1>
+
+                            <p style='margin:0; font-size:22px;
+                                color:#e0f2fe;'>
+                                Sistem Pengaduan Kampus
+                            </p>
+
+                            <div style='margin:22px auto 0;
+                                width:55px; height:4px;
+                                background:#7dd3fc;
+                                border-radius:10px;'>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- ISI EMAIL -->
+                    <tr>
+                        <td style='padding:35px 30px 25px;'>
+
+                            <h2 style='margin:0 0 15px;
+                                color:#16345c; font-size:22px;'>
+                                Halo, {$namaAman}!
+                            </h2>
+
+                            <p style='font-size:15px;
+                                line-height:1.8; color:#526174;
+                                margin-bottom:22px;'>
+                                Ada informasi terbaru untuk kamu
+                                dari aplikasi <b>SIPEKA</b>.
+                            </p>
+
+                            <!-- KARTU PESAN -->
+                            <div style='background:#f0f7ff;
+                                border-left:5px solid #2584d8;
+                                padding:20px;
+                                border-radius:8px;
+                                margin-bottom:25px;'>
+
+                                <p style='margin:0 0 8px;
+                                    color:#1769aa;
+                                    font-size:13px;
+                                    font-weight:bold;
+                                    text-transform:uppercase;
+                                    letter-spacing:1px;'>
+                                    Informasi Notifikasi
+                                </p>
+
+                                <div style='font-size:15px;
+                                    line-height:1.8;
+                                    color:#334155;'>
+                                    {$pesanAman}
+                                </div>
+                            </div>
+
+                            <p style='font-size:14px;
+                                line-height:1.8; color:#64748b;'>
+                                Yuk, buka aplikasi SIPEKA untuk melihat
+                                detail informasi dan perkembangan
+                                laporan kamu.
+                            </p>
+
+                            <!-- TOMBOL -->
+                            <div style='text-align:center; margin:30px 0;'>
+                                <a href='https://project-sipeka.my.id/frontend/content/auth/login.php'
+                                   style='display:inline-block; background:#1769aa;
+                                   color:#ffffff; text-decoration:none;
+                                   padding:14px 32px; border-radius:8px;
+                                   font-size:14px; font-weight:bold;'>
+                                    Buka Aplikasi SIPEKA
+                                </a>
+                            </div>
+
+                            <p style='font-size:13px;
+                                color:#94a3b8; line-height:1.7;
+                                text-align:center;'>
+                                Terima kasih telah menggunakan
+                                layanan SIPEKA.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- FOOTER -->
+                    <tr>
+                        <td style='background:#f1f5f9;
+                            padding:22px 25px;
+                            text-align:center;'>
+
+                            <p style='margin:0 0 7px;
+                                font-size:13px;
+                                color:#475569;
+                                font-weight:bold;'>
+                                SIPEKA - Sistem Pengaduan Kampus
+                            </p>
+
+                            <p style='margin:0;
+                                font-size:11px;
+                                color:#94a3b8;
+                                line-height:1.7;'>
+                                Email ini dikirim secara otomatis
+                                oleh sistem SIPEKA.<br>
+                                Mohon tidak membalas email ini.
+                            </p>
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style='background-color:#eef3f9; padding:18px 12px 12px;
+                            text-align:center; font-size:11px; color:#94a3b8;'>
+                            &copy; " . date('Y') . " SIPEKA. All rights reserved.
+                        </td>
+                    </tr>
+                </table>
+";
+        $mail->AltBody = "Halo, {$namaAman}!\n\n{$pesanAman}\n\n"
+            . "Silakan buka aplikasi SIPEKA untuk informasi lebih lanjut.";
 
         return $mail->send();
     } catch (Throwable $e) {
