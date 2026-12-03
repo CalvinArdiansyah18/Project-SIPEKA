@@ -3,12 +3,15 @@
 // Riwayat pengaduan milik mahasiswa yang sedang login.
 //
 // Parameter (opsional):
-//   status : all | menunggu | dalam_penanganan | selesai | ditolak
-//   q      : kata kunci (no. tiket, judul, atau nama kategori)
-//   limit  : jumlah baris maksimal (default 100, maks 200)
+//   status   : all | menunggu | dalam_penanganan | selesai | ditolak
+//   q        : kata kunci (no. tiket, judul, atau nama kategori)
+//   page     : halaman (default 1)
+//   per_page : jumlah baris per halaman (default 10, maks 100)
+//   limit    : (lama) jumlah baris maksimal; diabaikan bila per_page diisi
 //
 // Jawaban: { "laporan": [ { id_laporan, no_tiket, nama_kategori, nama_unit, judul_laporan,
-//                           lokasi, tanggal_kejadian, tanggal_lapor, status } ] }
+//                           lokasi, tanggal_kejadian, tanggal_lapor, status } ],
+//            "pagination": { "page", "per_page", "total", "total_pages" } }
 
 require __DIR__ . '/../../config/bootstrap.php';
 require __DIR__ . '/../../config/laporan-helper.php';
@@ -45,9 +48,31 @@ if ($q !== '') {
     }
 }
 
-$limit = max(1, min(200, (int)($_GET['limit'] ?? 100)));
+$perPage = isset($_GET['per_page'])
+    ? max(1, min(100, (int)$_GET['per_page']))
+    : (isset($_GET['limit']) ? max(1, min(100, (int)$_GET['limit'])) : 5);
+$page = max(1, (int)($_GET['page'] ?? 1));
 
 $acuanSla = sql_acuan_sla('l.tanggal_lapor', 'l.id_laporan');
+$dariSql = 'FROM laporan  l
+        JOIN kategori k  ON k.id_kategori = l.id_kategori
+        JOIN unit     un ON un.id_unit    = k.id_unit
+        WHERE ' . implode(' AND ', $where);
+
+// total baris (untuk paginasi), memakai filter yang sama dengan daftar
+$st = $pdo->prepare('SELECT COUNT(*) ' . $dariSql);
+foreach ($params as $k => $v) {
+    $st->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
+}
+$st->execute();
+$total = (int)$st->fetchColumn();
+
+$totalPages = max(1, (int)ceil($total / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+
 $sql = 'SELECT l.id_laporan,
             ' . sql_no_tiket('l.') . ' AS no_tiket,
             k.nama_kategori,
@@ -59,18 +84,16 @@ $sql = 'SELECT l.id_laporan,
             l.status,
             (SELECT COUNT(*) FROM tanggapan t WHERE t.id_laporan = l.id_laporan) AS jumlah_tanggapan,
             ' . $acuanSla . ' AS sla_acuan
-        FROM laporan  l
-        JOIN kategori k  ON k.id_kategori = l.id_kategori
-        JOIN unit     un ON un.id_unit    = k.id_unit
-        WHERE ' . implode(' AND ', $where) . '
+        ' . $dariSql . '
         ORDER BY l.tanggal_lapor DESC, l.id_laporan DESC
-        LIMIT :lim';
+        LIMIT :lim OFFSET :off';
 
 $st = $pdo->prepare($sql);
 foreach ($params as $k => $v) {
     $st->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
 }
-$st->bindValue(':lim', $limit, PDO::PARAM_INT);
+$st->bindValue(':lim', $perPage, PDO::PARAM_INT);
+$st->bindValue(':off', $offset, PDO::PARAM_INT);
 $st->execute();
 
 $laporan = array_map(function ($r) {
@@ -84,4 +107,12 @@ $laporan = array_map(function ($r) {
     return array_merge($r, $sla);
 }, $st->fetchAll());
 
-json_out(['laporan' => $laporan]);
+json_out([
+    'laporan' => $laporan,
+    'pagination' => [
+        'page' => $page,
+        'per_page' => $perPage,
+        'total' => $total,
+        'total_pages' => $totalPages,
+    ],
+]);
