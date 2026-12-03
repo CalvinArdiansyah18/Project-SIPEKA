@@ -19,9 +19,9 @@ async function initPenangananPage() {
     let targetTiket = urlParams.get('tiket');
 
     try {
-        // Tanpa ?tiket= : ambil laporan pertama yang masih aktif (diproses / dalam penanganan).
+        // Tanpa ?tiket= : ambil laporan pertama yang masih aktif (dalam penanganan).
         if (!targetTiket) {
-            const data = await window.sipekaAPI.getDashboardUnit({ status: 'proses' });
+            const data = await window.sipekaAPI.getDashboardUnit({ status: 'dalam_penanganan' });
             const reports = data.laporan || [];
             if (reports.length > 0) targetTiket = reports[0].no_tiket;
         }

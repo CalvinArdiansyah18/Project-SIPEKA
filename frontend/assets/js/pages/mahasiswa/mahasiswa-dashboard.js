@@ -22,14 +22,14 @@ async function initMahasiswaDashboard() {
   } catch (err) {
     console.error('[SIPEKA] Gagal memuat dashboard mahasiswa:', err);
     showToast(err.message || 'Gagal memuat data dashboard.', 'error');
-    if (tbody) tbody.innerHTML = getEmptyStateHtml('Gagal Memuat Data', escapeHtml(err.message || 'Terjadi kesalahan pada server.'));
+    if (tbody) tbody.innerHTML = getEmptyStateHtml('Gagal Memuat Data', escapeHtml(err.message || 'Terjadi kesalahan pada server.'), 5);
     return;
   }
 
   const stats = data.stats || {};
   const reports = data.laporan || [];
 
-  // Kartu ringkasan. "Sedang Diproses" = menunggu validasi + diproses + dalam penanganan
+  // Kartu ringkasan: total, dalam penanganan, selesai, ditolak.
   if (totalEl) totalEl.textContent = stats.total ?? 0;
   if (prosesEl) prosesEl.textContent = stats.dalam_penanganan ?? 0;
   if (selesaiEl) selesaiEl.textContent = stats.selesai ?? 0;
@@ -39,7 +39,7 @@ async function initMahasiswaDashboard() {
   if (!tbody) return;
 
   if (reports.length === 0) {
-    tbody.innerHTML = getEmptyStateHtml('Belum Ada Pengaduan', 'Anda belum pernah mengajukan pengaduan. Klik tombol "Buat Pengaduan" di atas untuk memulai laporan baru.');
+    tbody.innerHTML = getEmptyStateHtml('Belum Ada Pengaduan', 'Anda belum pernah mengajukan pengaduan. Klik tombol "Buat Pengaduan" di atas untuk memulai laporan baru.', 5);
     return;
   }
 

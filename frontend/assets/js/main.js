@@ -17,6 +17,8 @@ const ROUTES = [
     { nama: 'unit-dashboard', cocok: (p) => p.includes('dashboard.php') && p.includes('unit'), jalankan: () => initUnitDashboard() },
     { nama: 'login', cocok: (p) => p.includes('login.php'), jalankan: () => initLoginPage() },
     { nama: 'register', cocok: (p) => p.includes('register.php'), jalankan: () => initRegisterPage() },
+    { nama: 'lupa-password', cocok: (p) => p.includes('lupa-password.php'), jalankan: () => initLupaPasswordPage() },
+    { nama: 'reset-password', cocok: (p) => p.includes('reset-password.php'), jalankan: () => initResetPasswordPage() },
     { nama: 'profil', cocok: (p) => p.includes('profil.php'), jalankan: () => initProfilePage() },
     { nama: 'verifikasi', cocok: (p) => p.includes('verifikasi.php'), jalankan: () => initVerifikasiPage() },
     { nama: 'penanganan', cocok: (p) => p.includes('penanganan.php'), jalankan: () => initPenangananPage() },
@@ -35,7 +37,10 @@ function sipekaLog(...args) {
 // Halaman lainnya  : wajib login, dan harus sesuai peran (mahasiswa / unit)
 // ---------------------------------------------------------------
 function halamanPublik(path) {
-    return path.includes('login.php') || path.includes('register.php');
+    return path.includes('login.php')
+        || path.includes('register.php')
+        || path.includes('lupa-password.php')
+        || path.includes('reset-password.php');
 }
 
 // Contoh hasil: "/frontend/content/"  (null jika bukan halaman di bawah /content/)

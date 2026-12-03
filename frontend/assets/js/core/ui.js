@@ -17,11 +17,16 @@ function showToast(message, type = 'success') {
   toast.className = `toast toast-${type}`;
 
   const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
-  toast.innerHTML = `
-    <span class="toast-icon">${icon}</span>
-    <span class="toast-message">${message}</span>
-  `;
 
+  const iconEl = document.createElement('span');
+  iconEl.className = 'toast-icon';
+  iconEl.textContent = icon;
+
+  const messageEl = document.createElement('span');
+  messageEl.className = 'toast-message';
+  messageEl.textContent = message ?? '';
+
+  toast.append(iconEl, messageEl);
   toastContainer.appendChild(toast);
 
   // Trigger animation
@@ -165,8 +170,6 @@ function getStatusBadge(status) {
     // Kode status dari database (enum status_laporan)
     case 'menunggu':
       return `<span class="badge badge-warning">Menunggu Validasi</span>`;
-    case 'diproses':
-      return `<span class="badge badge-info">Diproses</span>`;
     case 'dalam_penanganan':
       return `<span class="badge badge-info">Dalam Penanganan</span>`;
     case 'selesai':

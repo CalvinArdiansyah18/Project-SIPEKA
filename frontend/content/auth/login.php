@@ -14,7 +14,7 @@
     <aside class="auth-hero">
       <div class="auth-hero-header">
         <div class="logo-group">
-          <div class="logo-badge-1"><img src="../../assets/images/logo/Jti.webp" class="auth-logo-img"></div>
+          <div class="logo-badge-1"><img src="../../assets/images/logo/JTI.webp" class="auth-logo-img"></div>
           <div class="logo-text">
             <h1>SIPEKA</h1>
             <p>Sistem Pengaduan Kampus</p>
@@ -69,6 +69,9 @@
                 placeholder="Masukkan password akun Anda" 
                 required
               >
+            </div>
+            <div class="auth-help-row">
+              <a href="lupa-password.php" class="auth-help-link">Lupa password?</a>
             </div>
           </div>
 

@@ -192,10 +192,67 @@ function kirimEmailSipeka(
 }
 
 /**
+ * URL dasar aplikasi untuk menyusun tautan di email.
+ * Prioritas: env APP_URL, lalu diturunkan dari SCRIPT_NAME relatif root project
+ * (bagian sebelum "/backend/"), sehingga tidak memakai path filesystem.
+ */
+function urlDasarSipeka(): string {
+    $appUrl = env_atau('APP_URL');
+    if ($appUrl !== null) {
+        return rtrim($appUrl, '/');
+    }
+
+    $skema = 'http';
+    if (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+    ) {
+        $skema = 'https';
+    }
+
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+
+    // Contoh: "/Project-SIPEKA/backend/api/auth/lupa-password.php" -> "/Project-SIPEKA"
+    //          "/backend/api/auth/lupa-password.php"                -> "" (root domain)
+    $skrip = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $pos = strpos($skrip, '/backend/');
+    $base = $pos !== false ? rtrim(substr($skrip, 0, $pos), '/') : '';
+
+    return $skema . '://' . $host . $base;
+}
+
+/**
+ * Mengirim email berisi tautan reset kata sandi.
+ * Mengembalikan true bila email berhasil dikirim.
+ */
+function kirimEmailResetSandi(
+    string $tujuan,
+    string $nama,
+    string $token,
+    int $menitBerlaku
+): bool {
+    $tautan = urlDasarSipeka()
+        . '/frontend/content/auth/reset-password.php?token='
+        . rawurlencode($token);
+
+    $pesan = "Kami menerima permintaan untuk mengatur ulang kata sandi akun SIPEKA Anda.\n\n"
+        . "Buka tautan berikut untuk membuat kata sandi baru (berlaku {$menitBerlaku} menit):\n"
+        . $tautan . "\n\n"
+        . "Jika Anda tidak meminta pengaturan ulang kata sandi, abaikan email ini. "
+        . "Kata sandi Anda tidak akan berubah.";
+
+    return kirimEmailSipeka(
+        $tujuan,
+        $nama,
+        'Atur Ulang Kata Sandi SIPEKA',
+        $pesan
+    );
+}
+
+/**
  * Mengambil data laporan dan email mahasiswa pemilik laporan.
  */
-function ambilDataEmailMahasiswa(PDO $pdo, int $idLaporan): ?array
-{
+function ambilDataEmailMahasiswa(PDO $pdo, int $idLaporan): ?array {
     $sql = "
         SELECT
             l.id_laporan,
@@ -222,10 +279,9 @@ function ambilDataEmailMahasiswa(PDO $pdo, int $idLaporan): ?array
 /**
  * Menghasilkan nomor tiket laporan.
  */
-function tiketEmailSipeka(array $laporan): string
-{
+function tiketEmailSipeka(array $laporan): string {
     return 'SPK-' .
         date('Y', strtotime($laporan['tanggal_lapor'])) .
         '-' .
-        str_pad((string) $laporan['id_laporan'], 5, '0', STR_PAD_LEFT);
+        str_pad((string)$laporan['id_laporan'], 5, '0', STR_PAD_LEFT);
 }

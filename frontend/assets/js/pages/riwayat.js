@@ -16,6 +16,31 @@ async function initRiwayatPage() {
     const statusFilter = document.getElementById('statusFilter');
     const tbody = document.getElementById('riwayatTableBody');
 
+    const PER_PAGE = 5;
+    let halamanSekarang = 1;
+    let totalHalaman = 1;
+    const btnPrev = document.getElementById('riwayatPrevPage');
+    const btnNext = document.getElementById('riwayatNextPage');
+    const infoPaginasi = document.getElementById('riwayatPaginationInfo');
+
+    function renderPaginasi(pagination) {
+        totalHalaman = Math.max(1, Number(pagination && pagination.total_pages) || 1);
+        halamanSekarang = Math.max(1, Math.min(totalHalaman, Number(pagination && pagination.page) || 1));
+        const total = Number(pagination && pagination.total) || 0;
+
+        if (infoPaginasi) {
+            if (total === 0) {
+                infoPaginasi.textContent = 'Tidak ada data';
+            } else {
+                const dari = (halamanSekarang - 1) * PER_PAGE + 1;
+                const sampai = Math.min(total, halamanSekarang * PER_PAGE);
+                infoPaginasi.textContent = `Menampilkan ${dari}–${sampai} dari ${total} laporan`;
+            }
+        }
+        if (btnPrev) btnPrev.disabled = halamanSekarang <= 1;
+        if (btnNext) btnNext.disabled = halamanSekarang >= totalHalaman;
+    }
+
     if (params.get('success') === 'true') {
         showToast(
             'Laporan berhasil dikirim!',
@@ -23,8 +48,13 @@ async function initRiwayatPage() {
         );
     }
 
-    async function loadAndRender() {
+    let permintaanTerakhir = 0; // mencegah respons lama menimpa respons yang lebih baru
+
+    async function loadAndRender(halamanBaru = null) {
         if (!tbody) return;
+
+        const idPermintaan = ++permintaanTerakhir;
+        if (halamanBaru !== null) halamanSekarang = Math.max(1, Number(halamanBaru) || 1);
 
         tbody.innerHTML = `
             <tr>
@@ -36,11 +66,17 @@ async function initRiwayatPage() {
             const response =
                 await window.sipekaAPI.getRiwayatLaporan({
                     q: searchInput?.value.trim() || '',
-                    status: statusFilter?.value || 'all'
+                    status: statusFilter?.value || 'all',
+                    page: halamanSekarang,
+                    per_page: PER_PAGE
                 });
 
-            // API mengembalikan { laporan: [...] }
+            if (idPermintaan !== permintaanTerakhir) return;
+
+            // API mengembalikan { laporan: [...], pagination: {...} }
             const reports = response.laporan || [];
+
+            renderPaginasi(response.pagination);
 
             if (reports.length === 0) {
                 tbody.innerHTML = getEmptyStateHtml(
@@ -74,6 +110,7 @@ async function initRiwayatPage() {
             `).join('');
 
         } catch (err) {
+            if (idPermintaan !== permintaanTerakhir) return;
             console.error(
                 '[SIPEKA] Gagal memuat riwayat:',
                 err
@@ -96,12 +133,27 @@ async function initRiwayatPage() {
         });
     }
 
+    let timerCari;
     if (searchInput) {
-        searchInput.addEventListener('input', loadAndRender);
+        searchInput.addEventListener('input', () => {
+            clearTimeout(timerCari);
+            timerCari = setTimeout(() => loadAndRender(1), 350); // pencarian baru -> halaman 1
+        });
     }
 
     if (statusFilter) {
-        statusFilter.addEventListener('change', loadAndRender);
+        statusFilter.addEventListener('change', () => loadAndRender(1)); // filter baru -> halaman 1
+    }
+
+    if (btnPrev) {
+        btnPrev.addEventListener('click', () => {
+            if (halamanSekarang > 1) loadAndRender(halamanSekarang - 1);
+        });
+    }
+    if (btnNext) {
+        btnNext.addEventListener('click', () => {
+            if (halamanSekarang < totalHalaman) loadAndRender(halamanSekarang + 1);
+        });
     }
 
     await loadAndRender();
@@ -230,7 +282,6 @@ function renderHasilPenanganan(wadah, report, riwayat, penanganan) {
     ringkasan.className = 'hasil-ringkasan';
     const pesan = {
         menunggu: 'Laporan Anda menunggu validasi dari unit penanggung jawab.',
-        diproses: 'Laporan sudah divalidasi dan masuk antrean penanganan.',
         dalam_penanganan: 'Laporan sedang ditangani oleh unit penanggung jawab.',
         selesai: 'Penanganan laporan Anda telah selesai.',
         ditolak: 'Laporan Anda ditolak oleh unit penanggung jawab.'

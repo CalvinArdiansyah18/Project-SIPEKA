@@ -249,3 +249,31 @@
 .review-reply-box__aksi {
   text-align: right;
 }
+
+/* --------------------------------------------------------------------------
+   Responsif: tablet & HP
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .review-filter {
+    gap: 0.6rem;
+    padding: 0.85rem;
+  }
+
+  .review-filter__field,
+  .review-filter__cari {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .review-filter__reset {
+    width: 100%;
+  }
+
+  .review-list .review-item {
+    padding: 1rem;
+  }
+
+  .review-item__foot {
+    align-items: flex-start;
+  }
+}

@@ -151,6 +151,70 @@ window.sipekaAPI = {
     }
   },
 
+  // 2b. LUPA PASSWORD (kirim tautan reset ke email)
+  lupaPassword: async function (email) {
+    try {
+      const response = await fetch(`${API_BASE_PATH}/lupa-password.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        return { success: true, message: data.message };
+      }
+      return {
+        success: false,
+        message: data.message || "Gagal memproses permintaan.",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: "Terjadi kesalahan jaringan ke server.",
+      };
+    }
+  },
+
+  // 2c. CEK VALIDITAS TOKEN RESET
+  validasiReset: async function (token) {
+    const response = await fetch(
+      `${API_BASE_PATH}/validasi-reset.php?token=${encodeURIComponent(token)}`,
+      { method: "GET", credentials: "include" },
+    );
+    const data = await bacaRespons(response);
+    return !!data.valid;
+  },
+
+  // 2d. ATUR ULANG PASSWORD DENGAN TOKEN
+  resetPassword: async function (token, password, konfirmasi) {
+    try {
+      const response = await fetch(`${API_BASE_PATH}/reset-password.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          token: token,
+          password: password,
+          konfirmasi: konfirmasi,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        return { success: true, message: data.message };
+      }
+      return {
+        success: false,
+        message: data.message || "Gagal mengatur ulang kata sandi.",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: "Terjadi kesalahan jaringan ke server.",
+      };
+    }
+  },
+
   // 3. GET SESSION / CEK LOGIN (Menuju validasi.php)
   getSession: async function () {
     try {
@@ -194,9 +258,21 @@ window.sipekaAPI = {
     return apiGet("mahasiswa/dashboard.php", { limit });
   },
 
-  // filter: { status: 'all|menunggu|proses|selesai|ditolak', q: 'kata kunci' }
+  // filter: { status: 'all|menunggu|proses|selesai|ditolak', q: 'kata kunci', page: 1, per_page: 5 }
   getDashboardUnit: async function (filter = {}) {
-    return apiGet("unit/dashboard.php", { status: filter.status, q: filter.q, perhatian: filter.perhatian });
+    return apiGet("unit/dashboard.php", {
+      status: filter.status,
+      q: filter.q,
+      perhatian: filter.perhatian,
+      page: filter.page,
+      per_page: filter.per_page,
+    });
+  },
+
+  // Alamat unduhan CSV rekap laporan unit 30 hari terakhir.
+  // Dibuka lewat window.location agar browser mengunduh berkas.
+  getRekapUnitCsvUrl: function () {
+    return `${API_ROOT_PATH}/unit/rekap.php?format=csv`;
   },
 
   // 6. LAPORAN (data asli dari database)
@@ -211,7 +287,12 @@ window.sipekaAPI = {
 
   // filter: { status: 'all|menunggu|proses|selesai|ditolak', q: 'kata kunci' }
   getRiwayatLaporan: async function (filter = {}) {
-    return apiGet("laporan/list.php", { status: filter.status, q: filter.q });
+    return apiGet("laporan/list.php", {
+      status: filter.status,
+      q: filter.q,
+      page: filter.page,
+      per_page: filter.per_page,
+    });
   },
 
   getDetailLaporan: async function (noTiket) {
@@ -245,16 +326,6 @@ window.sipekaAPI = {
       window.sipekaStore.setUser({ ...lama, ...res.profil });
     }
     return { success: true, message: res.message, profil: res.profil };
-  },
-
-  // Melempar Error (pesan dari server) jika sandi lama salah atau sandi baru tidak memenuhi aturan.
-  changePassword: async function (sandiLama, sandiBaru, konfirmasi) {
-    const res = await apiPostJson("auth/ganti-sandi.php", {
-      sandi_lama: sandiLama,
-      sandi_baru: sandiBaru,
-      konfirmasi: konfirmasi,
-    });
-    return { success: true, message: res.message };
   },
 
   // Petugas unit menulis tanggapan untuk pelapor. Mengembalikan { message, tanggapan }.

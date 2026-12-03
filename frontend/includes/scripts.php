@@ -41,6 +41,8 @@ $skripHalaman = match ($halaman) {
     'landing-page.php'   => ['pages/landing-ulasan.js'],
     'login.php'          => ['pages/auth/login.js'],
     'register.php'       => ['pages/auth/registrasi.js'],
+    'lupa-password.php'  => ['pages/auth/lupa-password.js'],
+    'reset-password.php' => ['pages/auth/reset-password.js'],
     'dashboard.php'      => $diMahasiswa
         ? ['pages/mahasiswa/mahasiswa-dashboard.js']
         : ['pages/unit/unit-dashboard.js'],

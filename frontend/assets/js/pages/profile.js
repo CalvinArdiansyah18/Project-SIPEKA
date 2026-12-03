@@ -65,11 +65,9 @@ async function initProfilePage() {
         // Unit Profile
         const unitEl = document.getElementById('profDetailUnit');
         const kodeEl = document.getElementById('profDetailKode');
-        const wewenangEl = document.getElementById('profDetailWewenang');
         const emailEl = document.getElementById('profDetailEmail');
         if (unitEl) unitEl.textContent = profile.nama_unit || 'Sekretariat Jurusan (Sekjur)';
         if (kodeEl) kodeEl.textContent = profile.kode_unit || 'sekjur';
-        if (wewenangEl && profile.deskripsi_unit) wewenangEl.textContent = profile.deskripsi_unit;
         if (emailEl) emailEl.textContent = profile.email || '-';
 
         // Akun unit tidak punya nomor telepon di database: hanya nama yang bisa diubah
@@ -117,44 +115,6 @@ async function initProfilePage() {
                 if (avatarEl) avatarEl.textContent = baru.nama.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
             } catch (error) {
                 showToast(error.message || 'Gagal memperbarui profil.', 'error');
-            } finally {
-                if (tombol) tombol.disabled = false;
-            }
-        });
-    }
-
-    // Handle Change Password Form
-    const changePassForm = document.getElementById('changePasswordForm');
-    if (changePassForm) {
-        changePassForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const oldPass = document.getElementById('passLama').value;
-            const newPass = document.getElementById('passBaru').value;
-            const confirmPass = document.getElementById('passKonfirm').value;
-
-            if (!oldPass || !newPass) {
-                showToast('Kata sandi lama dan baru wajib diisi.', 'error');
-                return;
-            }
-
-            if (newPass.length < 8) {
-                showToast('Kata sandi baru minimal 8 karakter.', 'error');
-                return;
-            }
-
-            if (newPass !== confirmPass) {
-                showToast('Konfirmasi kata sandi baru tidak cocok.', 'error');
-                return;
-            }
-
-            const tombol = changePassForm.querySelector('button[type="submit"]');
-            if (tombol) tombol.disabled = true;
-            try {
-                const res = await window.sipekaAPI.changePassword(oldPass, newPass, confirmPass);
-                showToast(res.message || 'Kata sandi berhasil diperbarui!', 'success');
-                changePassForm.reset();
-            } catch (error) {
-                showToast(error.message || 'Gagal memperbarui kata sandi.', 'error');
             } finally {
                 if (tombol) tombol.disabled = false;
             }

@@ -16,7 +16,7 @@ require __DIR__ . '/../../includes/auth-guard.php';
   <!-- Mobile Topbar -->
   <div class="mobile-topbar">
     <div class="topbar-brand">
-      <div class="logo-badge logo-badge--sm"><img src="../../assets/images/logo/Jti.webp" alt="Logo SIPEKA"
+      <div class="logo-badge logo-badge--sm"><img src="../../assets/images/logo/JTI.webp" alt="Logo SIPEKA"
           class="logo-JTI"></div>
       <span class="topbar-title">SIPEKA</span>
     </div>
@@ -37,7 +37,7 @@ require __DIR__ . '/../../includes/auth-guard.php';
     <aside class="app-sidebar">
       <div>
         <div class="sidebar-logo">
-          <div class="logo-badge"><img src="../../assets/images/logo/Jti.webp" alt="Logo SIPEKA" class="logo-JTI"></div>
+          <div class="logo-badge"><img src="../../assets/images/logo/JTI.webp" alt="Logo SIPEKA" class="logo-JTI"></div>
           <div class="logo-text">
             <h1>SIPEKA</h1>
             <p>Sistem Pengaduan Kampus</p>
@@ -163,7 +163,7 @@ require __DIR__ . '/../../includes/auth-guard.php';
             </div>
           </div>
 
-          <!-- Right Column: Settings and Change Password Cards -->
+          <!-- Right Column: Settings Card -->
           <div class="profile-side">
 
             <!-- Card 1: Ubah Informasi Kontak -->
@@ -200,48 +200,6 @@ require __DIR__ . '/../../includes/auth-guard.php';
                 <div class="text-right mt-md">
                   <button type="submit" class="btn-primary btn-inline btn-inline--md">
                     Simpan Perubahan Data
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            <!-- Card 2: Ubah Kata Sandi -->
-            <div class="form-card form-card--full">
-              <h3 class="card-title">Ubah Kata Sandi Akun</h3>
-              <p class="card-note card-note--tight">
-                Gunakan minimal 8 karakter kombinasi huruf dan angka untuk menjaga keamanan akun Anda.
-              </p>
-
-              <form id="changePasswordForm">
-                <div class="form-group">
-                  <label for="passLama">Kata Sandi Saat Ini <span class="required-mark">*</span></label>
-                  <div class="input-password">
-                    <input type="password" id="passLama" name="old_password" class="form-input"
-                      placeholder="Masukkan kata sandi lama Anda" required>
-                  </div>
-                </div>
-
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label for="passBaru">Kata Sandi Baru <span class="required-mark">*</span></label>
-                    <div class="input-password">
-                      <input type="password" id="passBaru" name="new_password" class="form-input"
-                        placeholder="Minimal 8 karakter" required>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="passKonfirm">Ulangi Kata Sandi Baru <span class="required-mark">*</span></label>
-                    <div class="input-password">
-                      <input type="password" id="passKonfirm" name="confirm_password" class="form-input"
-                        placeholder="Ketik ulang kata sandi baru" required>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="text-right mt-md">
-                  <button type="submit" class="btn-primary btn-navy btn-inline btn-inline--md">
-                    Perbarui Kata Sandi
                   </button>
                 </div>
               </form>

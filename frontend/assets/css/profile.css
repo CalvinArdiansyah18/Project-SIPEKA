@@ -144,3 +144,25 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: 640px) {
+  .profile-grid {
+    gap: 1rem;
+  }
+
+  .profile-card {
+    padding: 1.25rem;
+  }
+
+  .stat-badge-grid {
+    gap: 0.5rem;
+  }
+
+  .stat-badge-card {
+    padding: 0.7rem;
+  }
+
+  .profile-side {
+    gap: 1rem;
+  }
+}
