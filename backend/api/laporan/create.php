@@ -63,31 +63,45 @@ if (panjang_teks($kronologi) < 10) {
     json_out(['message' => 'Kronologi terlalu singkat, minimal 10 karakter'], 400);
 }
 
-$st = $pdo->prepare(
-    'SELECT 1 FROM kategori WHERE id_kategori = :id'
-);
-$st->execute([':id' => $id_kategori]);
-
-if (!$st->fetchColumn()) {
-    json_out(['message' => 'Kategori pengaduan tidak ditemukan'], 400);
-}
-
 // Validasi berkas
 $daftar_berkas = periksa_berkas_upload_multi('bukti');
 
-// ---------- 2. Simpan laporan dalam transaksi ----------
+// ---------- 2. Simpan laporan lewat stored procedure ----------
+// sp_buat_laporan menyimpan laporan + bukti dalam satu transaksi. Berkas fisik
+// tetap ditangani PHP; prosedur hanya menerima daftar path-nya sebagai JSONB.
 $path_tersimpan = [];
+$daftarBukti = [];
 
 try {
-    $pdo->beginTransaction();
+    if ($daftar_berkas !== []) {
+        // Satu folder acak per pengajuan (tidak bergantung id_laporan yang
+        // baru diketahui setelah prosedur dijalankan).
+        $folderBatch = 'laporan/' . bin2hex(random_bytes(8));
+
+        foreach ($daftar_berkas as $berkas) {
+            $path = simpan_berkas_upload($berkas, $folderBatch);
+            $path_tersimpan[] = $path;
+
+            $daftarBukti[] = [
+                'nama_file' => $berkas['nama'],
+                'path_file' => $path,
+                'jenis_file' => $berkas['mime'],
+            ];
+        }
+    }
 
     $st = $pdo->prepare(
-        'INSERT INTO laporan
-            (id_mahasiswa, id_kategori, judul_laporan,
-             lokasi, tanggal_kejadian, kronologi)
-         VALUES
-            (:mhs, :kat, :judul, :lokasi, :tgl, :kronologi)
-         RETURNING id_laporan, ' . sql_no_tiket() . ' AS no_tiket'
+        'CALL sp_buat_laporan(
+            CAST(:mhs AS int),
+            CAST(:kat AS smallint),
+            CAST(:judul AS varchar),
+            CAST(:lokasi AS varchar),
+            CAST(:tgl AS date),
+            CAST(:kronologi AS text),
+            CAST(:bukti AS jsonb),
+            NULL,
+            NULL
+        )'
     );
 
     $st->execute([
@@ -97,46 +111,26 @@ try {
         ':lokasi' => $lokasi,
         ':tgl' => $tanggal,
         ':kronologi' => $kronologi,
+        ':bukti' => json_encode(
+            $daftarBukti,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        ),
     ]);
 
     $baris = $st->fetch();
-    $id_laporan = (int)$baris['id_laporan'];
+    $st->closeCursor();
 
-    // Simpan bukti laporan
-    if ($daftar_berkas !== []) {
-        $st = $pdo->prepare(
-            'INSERT INTO bukti_laporan
-                (id_laporan, nama_file, path_file, jenis_file)
-             VALUES (:laporan, :nama, :path, :jenis)'
-        );
-
-        foreach ($daftar_berkas as $berkas) {
-            $path = simpan_berkas_upload(
-                $berkas,
-                'laporan/' . $id_laporan
-            );
-
-            $path_tersimpan[] = $path;
-
-            $st->execute([
-                ':laporan' => $id_laporan,
-                ':nama' => $berkas['nama'],
-                ':path' => $path,
-                ':jenis' => $berkas['mime'],
-            ]);
-        }
-    }
-
-    // Pastikan semua data berhasil disimpan
-    $pdo->commit();
+    $id_laporan = (int)$baris['o_id_laporan'];
+    $no_tiket = (string)$baris['o_no_tiket'];
 
 } catch (PDOException $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
     foreach ($path_tersimpan as $path) {
         @unlink(folder_uploads() . '/' . $path);
+    }
+
+    // 22023 = kategori tidak ditemukan (validasi di dalam prosedur)
+    if ($e->getCode() === '22023') {
+        json_out(['message' => 'Kategori pengaduan tidak ditemukan'], 400);
     }
 
     // 23514 = pelanggaran CHECK (mis. judul/kronologi terlalu pendek)
@@ -147,10 +141,6 @@ try {
     throw $e;
 
 } catch (Throwable $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
     foreach ($path_tersimpan as $path) {
         @unlink(folder_uploads() . '/' . $path);
     }
@@ -177,7 +167,7 @@ try {
     $st->execute([':kategori' => $id_kategori]);
     $petugas = $st->fetchAll();
 
-    $noTiket = $baris['no_tiket'];
+    $noTiket = $no_tiket;
 
     $pesan = 
         "Ada laporan pengaduan baru yang masuk ke SIPEKA.\n\n" .
@@ -208,5 +198,5 @@ try {
 json_out([
     'message' => 'Pengaduan berhasil diajukan',
     'id_laporan' => $id_laporan,
-    'no_tiket' => $baris['no_tiket'],
+    'no_tiket' => $no_tiket,
 ], 201);

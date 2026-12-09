@@ -55,6 +55,8 @@ DROP FUNCTION IF EXISTS fn_riwayat_awal(),
 fn_sinkron_status_laporan(),
 fn_validasi_unit_penanggung_jawab() CASCADE;
 
+DROP PROCEDURE IF EXISTS sp_buat_laporan;
+
 DROP TYPE IF EXISTS status_laporan,
 role_user CASCADE;
 
@@ -163,7 +165,7 @@ CREATE TABLE laporan (
     tanggal_lapor TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT ck_laporan_judul CHECK (char_length(btrim(judul_laporan)) >= 5),
-    CONSTRAINT ck_laporan_kronologi CHECK (char_length(btrim(kronologi)) >= 20),
+    CONSTRAINT ck_laporan_kronologi CHECK (char_length(btrim(kronologi)) >= 10),
     CONSTRAINT fk_laporan_mahasiswa FOREIGN KEY (id_mahasiswa) REFERENCES mahasiswa (id_mahasiswa) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_laporan_kategori FOREIGN KEY (id_kategori) REFERENCES kategori (id_kategori) ON UPDATE CASCADE ON DELETE RESTRICT
 );
@@ -447,6 +449,84 @@ VALUES
         p_waktu,
         p_keterangan
     );
+
+END $$;
+
+-- 4e. Stored procedure buat laporan (satu transaksi: laporan + bukti).
+--     Dipakai POST /backend/api/laporan/create.php. Berkas fisik tetap disimpan
+--     oleh PHP; prosedur menerima daftar bukti sebagai JSONB:
+--       [{"nama_file": "...", "path_file": "...", "jenis_file": "image/jpeg"}, ...]
+--     OUT o_id_laporan & o_no_tiket dikembalikan lewat CALL ... (lihat endpoint).
+CREATE
+OR REPLACE PROCEDURE sp_buat_laporan(
+    p_id_mahasiswa INT,
+    p_id_kategori SMALLINT,
+    p_judul_laporan VARCHAR(150),
+    p_lokasi VARCHAR(150),
+    p_tanggal_kejadian DATE,
+    p_kronologi TEXT,
+    p_bukti JSONB,
+    OUT o_id_laporan BIGINT,
+    OUT o_no_tiket TEXT
+) LANGUAGE plpgsql AS $$ DECLARE v_tanggal_lapor TIMESTAMPTZ;
+
+v_item JSONB;
+
+BEGIN IF NOT EXISTS (
+    SELECT
+        1
+    FROM
+        kategori
+    WHERE
+        id_kategori = p_id_kategori
+) THEN RAISE EXCEPTION 'Kategori pengaduan tidak ditemukan' USING ERRCODE = '22023';
+
+END IF;
+
+INSERT INTO
+    laporan (
+        id_mahasiswa,
+        id_kategori,
+        judul_laporan,
+        lokasi,
+        tanggal_kejadian,
+        kronologi
+    )
+VALUES
+    (
+        p_id_mahasiswa,
+        p_id_kategori,
+        p_judul_laporan,
+        p_lokasi,
+        p_tanggal_kejadian,
+        p_kronologi
+    )
+RETURNING
+    id_laporan,
+    tanggal_lapor INTO o_id_laporan,
+    v_tanggal_lapor;
+
+IF p_bukti IS NOT NULL
+AND jsonb_typeof(p_bukti) = 'array' THEN FOR v_item IN
+SELECT
+    value
+FROM
+    jsonb_array_elements(p_bukti) LOOP
+INSERT INTO
+    bukti_laporan (id_laporan, nama_file, path_file, jenis_file)
+VALUES
+    (
+        o_id_laporan,
+        v_item ->> 'nama_file',
+        v_item ->> 'path_file',
+        v_item ->> 'jenis_file'
+    );
+
+END LOOP;
+
+END IF;
+
+o_no_tiket := 'SPK-' || to_char(v_tanggal_lapor, 'YYYY') || '-' || lpad(o_id_laporan :: text, 5, '0');
 
 END $$;
 
