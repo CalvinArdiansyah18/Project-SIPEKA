@@ -53,7 +53,7 @@ function ambil_profil(PDO $pdo, array $user): array
                     COUNT(*) FILTER (WHERE status = 'selesai') AS selesai,
                     COUNT(*) FILTER (WHERE status = 'ditolak') AS ditolak
             FROM laporan
-            WHERE id_mahasiswa = :m"
+            WHERE id_mahasiswa = :m AND dihapus_at IS NULL"
         );
         $st->execute([':m' => $user['id_mahasiswa'] ?? 0]);
     }

@@ -38,7 +38,7 @@ $st = $pdo->prepare(
     JOIN unit un ON un.id_unit = k.id_unit
     JOIN mahasiswa m ON m.id_mahasiswa = l.id_mahasiswa
     JOIN users u ON u.id_user = m.id_user
-    WHERE l.id_laporan = :id AND k.id_unit = :unit'
+    WHERE l.id_laporan = :id AND k.id_unit = :unit AND l.dihapus_at IS NULL'
 );
 $st->execute([':id' => $id_laporan, ':unit' => $id_unit]);
 $laporan = $st->fetch();

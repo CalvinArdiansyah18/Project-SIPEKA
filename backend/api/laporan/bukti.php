@@ -29,13 +29,13 @@ if ($sumber === 'penanganan') {
         JOIN penanganan p ON p.id_penanganan = b.id_penanganan
         JOIN laporan l ON l.id_laporan  = p.id_laporan
         JOIN kategori k ON k.id_kategori = l.id_kategori
-        WHERE b.id_bukti = :id';
+        WHERE b.id_bukti = :id AND l.dihapus_at IS NULL';
 } else {
     $sql = 'SELECT b.nama_file, b.path_file, b.jenis_file, l.id_mahasiswa, k.id_unit
         FROM bukti_laporan b
         JOIN laporan l ON l.id_laporan  = b.id_laporan
         JOIN kategori k ON k.id_kategori = l.id_kategori
-        WHERE b.id_bukti = :id';
+        WHERE b.id_bukti = :id AND l.dihapus_at IS NULL';
 }
 
 $st = $pdo->prepare($sql);

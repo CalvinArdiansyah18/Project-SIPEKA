@@ -90,7 +90,7 @@ if ($idLaporan !== null) {
         'SELECT l.status::text
            FROM laporan l
            JOIN mahasiswa m ON m.id_mahasiswa = l.id_mahasiswa
-          WHERE l.id_laporan = :l AND m.id_user = :u'
+          WHERE l.id_laporan = :l AND m.id_user = :u AND l.dihapus_at IS NULL'
     );
     $st->execute([':l' => $idLaporan, ':u' => $user['id_user']]);
     $status = $st->fetchColumn();

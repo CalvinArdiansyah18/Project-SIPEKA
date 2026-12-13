@@ -26,7 +26,7 @@ if ($id_mahasiswa === null) {
     json_out(['message' => 'Profil mahasiswa tidak ditemukan'], 404);
 }
 
-$where = ['l.id_mahasiswa = :me'];
+$where = ['l.id_mahasiswa = :me', 'l.dihapus_at IS NULL'];
 $params = [':me' => $id_mahasiswa];
 
 $status = trim($_GET['status'] ?? 'all');
