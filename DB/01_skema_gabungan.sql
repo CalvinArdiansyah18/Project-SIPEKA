@@ -164,6 +164,9 @@ CREATE TABLE laporan (
     status status_laporan NOT NULL DEFAULT 'menunggu',
     tanggal_lapor TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- Soft delete: laporan yang "dihapus" mahasiswa hanya disembunyikan dari
+    -- dashboard/daftar, data tetap tersimpan untuk keperluan audit.
+    dihapus_at TIMESTAMPTZ,
     CONSTRAINT ck_laporan_judul CHECK (char_length(btrim(judul_laporan)) >= 5),
     CONSTRAINT ck_laporan_kronologi CHECK (char_length(btrim(kronologi)) >= 10),
     CONSTRAINT fk_laporan_mahasiswa FOREIGN KEY (id_mahasiswa) REFERENCES mahasiswa (id_mahasiswa) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -248,6 +251,11 @@ CREATE INDEX idx_kategori_unit ON kategori (id_unit);
 CREATE INDEX idx_laporan_mahasiswa ON laporan (id_mahasiswa, tanggal_lapor DESC);
 
 CREATE INDEX idx_laporan_kategori_stat ON laporan (id_kategori, status);
+
+-- Hanya laporan aktif (belum di-soft-delete) yang ditampilkan di dashboard/daftar.
+CREATE INDEX idx_laporan_aktif ON laporan (id_mahasiswa, tanggal_lapor DESC)
+WHERE
+    dihapus_at IS NULL;
 
 CREATE INDEX idx_bukti_laporan_laporan ON bukti_laporan (id_laporan);
 
@@ -570,7 +578,9 @@ FROM
     JOIN kategori k ON k.id_kategori = l.id_kategori
     JOIN unit un ON un.id_unit = k.id_unit
     JOIN mahasiswa m ON m.id_mahasiswa = l.id_mahasiswa
-    JOIN users u ON u.id_user = m.id_user;
+    JOIN users u ON u.id_user = m.id_user
+WHERE
+    l.dihapus_at IS NULL;
 
 -- Rekap & statistik per unit (fitur "rekap per unit")
 CREATE VIEW v_rekap_unit AS
@@ -614,6 +624,7 @@ FROM
     unit un
     JOIN kategori k ON k.id_unit = un.id_unit
     LEFT JOIN laporan l ON l.id_kategori = k.id_kategori
+        AND l.dihapus_at IS NULL
 GROUP BY
     un.id_unit,
     un.nama_unit,

@@ -63,6 +63,7 @@ Entitas inti pengaduan.
 | status | status_laporan | NOT NULL, default `menunggu` | Status terkini (diisi trigger) |
 | tanggal_lapor | TIMESTAMPTZ | NOT NULL, default now() | Waktu laporan dikirim |
 | updated_at | TIMESTAMPTZ | NOT NULL, default now() | Waktu perubahan terakhir (diisi trigger) |
+| dihapus_at | TIMESTAMPTZ | – | Soft delete: diisi saat mahasiswa menghapus laporan dari dashboard; data tetap tersimpan untuk audit |
 
 ## 6. bukti_laporan
 
