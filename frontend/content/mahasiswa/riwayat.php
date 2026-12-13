@@ -245,6 +245,51 @@ require __DIR__ . '/../../includes/auth-guard.php';
     </div>
   </div>
 
+  <!-- Modal Ubah Laporan (hanya laporan berstatus menunggu) -->
+  <div class="modal" id="editLaporanModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Ubah Laporan</h3>
+          <p id="editLaporanTiket" class="modal-subtitle"></p>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('editLaporanModal')">✕</button>
+      </div>
+
+      <form id="editLaporanForm">
+        <input type="hidden" id="editLaporanId" name="tiket">
+
+        <div class="form-group">
+          <label for="editJudul">Judul Pengaduan <span class="required-mark">*</span></label>
+          <input type="text" id="editJudul" class="form-input" minlength="10" maxlength="150" required>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editLokasi">Lokasi Kejadian <span class="required-mark">*</span></label>
+            <input type="text" id="editLokasi" class="form-input" maxlength="150" required>
+          </div>
+
+          <div class="form-group">
+            <label for="editTanggal">Tanggal Kejadian <span class="required-mark">*</span></label>
+            <input type="date" id="editTanggal" class="form-input" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editKronologi">Kronologi / Deskripsi Masalah <span class="required-mark">*</span></label>
+          <textarea id="editKronologi" class="form-input" rows="4" minlength="10" required></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('editLaporanModal')">Batal</button>
+          <button type="submit" id="btnSimpanEdit" class="btn-primary btn-inline">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <?php include __DIR__ . '/../../includes/scripts.php'; ?>
 </body>
 

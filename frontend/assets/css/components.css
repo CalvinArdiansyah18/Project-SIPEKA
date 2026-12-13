@@ -175,6 +175,67 @@
   border-color: var(--accent-blue);
 }
 
+/* Varian aksi Lacak Linimasa (hijau, font putih) */
+.btn-detail--track {
+  background-color: var(--success);
+  border-color: var(--success);
+  color: var(--white);
+}
+
+.btn-detail--track:hover {
+  background-color: var(--success-hover);
+  border-color: var(--success-hover);
+  color: var(--white);
+}
+
+/* Varian aksi Edit (biru, font putih) */
+.btn-detail--edit {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: var(--white);
+}
+
+.btn-detail--edit:hover {
+  background-color: var(--primary-navy);
+  border-color: var(--primary-navy);
+  color: var(--white);
+}
+
+/* Varian bahaya (mis. Hapus): merah, font putih */
+.btn-detail--danger {
+  background-color: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+.btn-detail--danger:hover {
+  background-color: var(--danger-hover);
+  border-color: var(--danger-hover);
+  color: var(--white);
+}
+
+/* Beberapa tombol aksi berdampingan di dalam sel tabel */
+.table-actions {
+  --aksi-min: 4.5rem;
+  --aksi-gap: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aksi-gap);
+}
+
+/* Edit & Hapus dibuat sama ukuran agar rapi berdampingan */
+.table-actions .btn-detail--edit,
+.table-actions .btn-detail--danger {
+  min-width: var(--aksi-min);
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+/* Lacak Linimasa selebar total Edit + Hapus (termasuk jarak antar-tombol) */
+.table-actions .btn-detail--track {
+  min-width: calc(var(--aksi-min) * 2 + var(--aksi-gap));
+}
+
 /* Tautan netral tanpa latar */
 .btn-ghost {
   padding: 0.75rem 1.25rem;
