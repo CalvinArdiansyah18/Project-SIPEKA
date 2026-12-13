@@ -299,6 +299,17 @@ window.sipekaAPI = {
     return apiGet("laporan/detail.php", { tiket: noTiket });
   },
 
+  // Ubah laporan milik sendiri (hanya saat status 'menunggu').
+  // data: { judul_laporan, lokasi, tanggal_kejadian, kronologi }
+  updateLaporan: async function (noTiket, data) {
+    return apiPostJson("laporan/update.php", { tiket: noTiket, ...data });
+  },
+
+  // Hapus laporan dari dashboard (soft delete; data tetap tersimpan untuk audit).
+  deleteLaporan: async function (noTiket) {
+    return apiPostJson("laporan/delete.php", { tiket: noTiket });
+  },
+
   // Alamat berkas bukti (dilindungi: hanya pemilik laporan / unit penanggung jawab yang bisa membuka)
   // sumber: 'laporan' (bukti dari pelapor, default) atau 'penanganan' (bukti dari petugas unit)
   getBuktiUrl: function (idBukti, sumber = "laporan") {

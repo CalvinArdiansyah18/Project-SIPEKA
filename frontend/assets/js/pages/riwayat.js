@@ -104,7 +104,13 @@ async function initRiwayatPage() {
                         ${getSlaBadge(r.sla_status, r.terlambat_jam)}
                     </td>
                     <td>
-                        <button type="button" class="btn-detail" data-tiket="${escapeHtml(r.no_tiket || '')}">Lacak Linimasa</button>
+                        <div class="table-actions">
+                            <button type="button" class="btn-detail btn-detail--track" data-tiket="${escapeHtml(r.no_tiket || '')}">Lacak Linimasa</button>
+                            ${r.status === 'menunggu' ? `
+                                <button type="button" class="btn-detail btn-detail--edit" data-edit-tiket="${escapeHtml(r.no_tiket || '')}">Edit</button>
+                                <button type="button" class="btn-detail btn-detail--danger" data-hapus-tiket="${escapeHtml(r.no_tiket || '')}">Hapus</button>
+                            ` : ''}
+                        </div>
                     </td>
                 </tr>
             `).join('');
@@ -123,13 +129,132 @@ async function initRiwayatPage() {
         }
     }
 
-    // Event delegation untuk tombol detail
+    // Tanggal hari ini untuk validasi tanggal kejadian pada form edit
+    const hariIni = (() => {
+        const d = new Date();
+        return [
+            d.getFullYear(),
+            String(d.getMonth() + 1).padStart(2, '0'),
+            String(d.getDate()).padStart(2, '0')
+        ].join('-');
+    })();
+
+    // Buka modal edit laporan (hanya untuk laporan berstatus menunggu)
+    async function bukaEditLaporan(noTiket) {
+        try {
+            const response = await window.sipekaAPI.getDetailLaporan(noTiket);
+            const report = response.laporan;
+
+            if (!report) throw new Error('Data laporan tidak ditemukan.');
+
+            document.getElementById('editLaporanId').value = report.no_tiket || noTiket;
+            document.getElementById('editLaporanTiket').textContent = `Tiket ${report.no_tiket || noTiket}`;
+            document.getElementById('editJudul').value = report.judul_laporan || '';
+            document.getElementById('editLokasi').value = report.lokasi || '';
+            document.getElementById('editTanggal').value = (report.tanggal_kejadian || '').slice(0, 10);
+            document.getElementById('editKronologi').value = report.kronologi || '';
+
+            const tglInput = document.getElementById('editTanggal');
+            if (tglInput) tglInput.max = hariIni;
+
+            openModal('editLaporanModal');
+        } catch (err) {
+            showToast(err.message || 'Detail laporan tidak dapat dimuat.', 'error');
+        }
+    }
+
+    // Hapus laporan dari dashboard (soft delete; data tetap tersimpan untuk audit)
+    async function hapusLaporan(noTiket) {
+        const yakin = window.confirm(
+            `Hapus laporan ${noTiket} dari dashboard?\n\n` +
+            'Data tidak dihapus permanen dan tetap tersimpan untuk keperluan audit.'
+        );
+        if (!yakin) return;
+
+        try {
+            const res = await window.sipekaAPI.deleteLaporan(noTiket);
+            showToast(res.message || 'Laporan dihapus.', 'success');
+            await loadAndRender(halamanSekarang);
+        } catch (err) {
+            showToast(err.message || 'Gagal menghapus laporan.', 'error');
+        }
+    }
+
+    // Event delegation untuk tombol aksi pada tabel
     if (tbody) {
         tbody.addEventListener('click', event => {
-            const button = event.target.closest('[data-tiket]');
-            if (!button) return;
+            const detail = event.target.closest('[data-tiket]');
+            if (detail) {
+                viewReportDetail(detail.dataset.tiket);
+                return;
+            }
 
-            viewReportDetail(button.dataset.tiket);
+            const edit = event.target.closest('[data-edit-tiket]');
+            if (edit) {
+                bukaEditLaporan(edit.dataset.editTiket);
+                return;
+            }
+
+            const hapus = event.target.closest('[data-hapus-tiket]');
+            if (hapus) {
+                hapusLaporan(hapus.dataset.hapusTiket);
+            }
+        });
+    }
+
+    // Submit form edit laporan
+    const editForm = document.getElementById('editLaporanForm');
+    if (editForm && editForm.dataset.initialized !== 'true') {
+        editForm.dataset.initialized = 'true';
+
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const tiket = document.getElementById('editLaporanId').value;
+            const judul = document.getElementById('editJudul').value.trim();
+            const lokasi = document.getElementById('editLokasi').value.trim();
+            const tanggal = document.getElementById('editTanggal').value;
+            const kronologi = document.getElementById('editKronologi').value.trim();
+
+            if (judul.length < 10) {
+                showToast('Judul minimal 10 karakter.', 'error');
+                return;
+            }
+            if (!lokasi) {
+                showToast('Lokasi kejadian wajib diisi.', 'error');
+                return;
+            }
+            if (!tanggal) {
+                showToast('Tanggal kejadian wajib diisi.', 'error');
+                return;
+            }
+            if (tanggal > hariIni) {
+                showToast('Tanggal kejadian tidak boleh lebih dari hari ini.', 'error');
+                return;
+            }
+            if (kronologi.length < 10) {
+                showToast('Kronologi minimal 10 karakter.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpanEdit');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await window.sipekaAPI.updateLaporan(tiket, {
+                    judul_laporan: judul,
+                    lokasi,
+                    tanggal_kejadian: tanggal,
+                    kronologi
+                });
+                showToast(res.message || 'Laporan diperbarui.', 'success');
+                closeModal('editLaporanModal');
+                await loadAndRender(halamanSekarang);
+            } catch (err) {
+                showToast(err.message || 'Gagal memperbarui laporan.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         });
     }
 

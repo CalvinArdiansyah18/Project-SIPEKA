@@ -23,7 +23,7 @@ $st = $pdo->prepare(
        JOIN mahasiswa m ON m.id_mahasiswa = l.id_mahasiswa
        JOIN kategori k  ON k.id_kategori = l.id_kategori
        JOIN unit un     ON un.id_unit = k.id_unit
-      WHERE m.id_user = :u1 AND l.status = \'selesai\'
+      WHERE m.id_user = :u1 AND l.status = \'selesai\' AND l.dihapus_at IS NULL
       ORDER BY l.updated_at DESC, l.id_laporan DESC'
 );
 $st->execute([':u1' => $user['id_user'], ':u2' => $user['id_user']]);

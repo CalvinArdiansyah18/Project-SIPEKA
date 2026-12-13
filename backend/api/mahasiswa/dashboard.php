@@ -31,7 +31,7 @@ $st = $pdo->prepare(
             COUNT(*) FILTER (WHERE status = 'selesai') AS selesai,
             COUNT(*) FILTER (WHERE status = 'ditolak') AS ditolak
     FROM laporan
-    WHERE id_mahasiswa = :id"
+    WHERE id_mahasiswa = :id AND dihapus_at IS NULL"
 );
 $st->execute([':id' => $id_mahasiswa]);
 $stats = rapikan_stats($st->fetch());
@@ -52,7 +52,7 @@ $st = $pdo->prepare(
         FROM laporan l
         JOIN kategori k ON k.id_kategori = l.id_kategori
         JOIN unit un ON un.id_unit = k.id_unit
-    WHERE l.id_mahasiswa = :id
+    WHERE l.id_mahasiswa = :id AND l.dihapus_at IS NULL
     ORDER BY l.tanggal_lapor DESC, l.id_laporan DESC
     LIMIT :lim'
 );

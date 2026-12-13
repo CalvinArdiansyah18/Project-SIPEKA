@@ -101,7 +101,7 @@ try {
         'SELECT l.status, k.id_unit
          FROM laporan l
          JOIN kategori k ON k.id_kategori = l.id_kategori
-         WHERE l.id_laporan = :id
+         WHERE l.id_laporan = :id AND l.dihapus_at IS NULL
          FOR UPDATE OF l'
     );
 

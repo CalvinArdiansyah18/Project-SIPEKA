@@ -62,6 +62,7 @@ $st = $pdo->prepare(
        FROM laporan l
        JOIN kategori k ON k.id_kategori = l.id_kategori
       WHERE k.id_unit = :unit
+        AND l.dihapus_at IS NULL
         AND {$kondisiPeriode}"
 );
 $st->execute([':unit' => $id_unit]);
@@ -85,6 +86,7 @@ $st = $pdo->prepare(
             COUNT(*) FILTER (WHERE l.status = 'ditolak') AS ditolak
        FROM kategori k
        LEFT JOIN laporan l ON l.id_kategori = k.id_kategori
+                          AND l.dihapus_at IS NULL
                           AND {$kondisiPeriode}
       WHERE k.id_unit = :unit
       GROUP BY k.id_kategori, k.nama_kategori
@@ -109,6 +111,7 @@ $st = $pdo->prepare(
        JOIN mahasiswa m ON m.id_mahasiswa = l.id_mahasiswa
        JOIN users u ON u.id_user = m.id_user
       WHERE k.id_unit = :unit
+        AND l.dihapus_at IS NULL
         AND {$kondisiPeriode}
       ORDER BY l.tanggal_lapor DESC, l.id_laporan DESC"
 );

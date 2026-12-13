@@ -68,6 +68,7 @@ Project-SIPEKA/
 │   ├── 02_migrasi_webp.sql           # Izinkan berkas WEBP
 │   ├── 03_seed_uji_sla.sql           # Data uji fitur SLA (opsional)
 │   ├── 04_migrasi_lupa_password.sql  # Migrasi tabel token reset (DB lama)
+│   ├── 05_migrasi_soft_delete_laporan.sql # Migrasi kolom dihapus_at (soft delete laporan)
 │   ├── 90_supabase_all_in_one.sql    # Alternatif khusus Supabase
 │   └── sipeka_kamus_data.md          # Kamus data
 │
@@ -157,6 +158,8 @@ Di-require di baris pertama setiap endpoint. Menyediakan:
 | Endpoint | Method | Keterangan |
 | :-- | :-- | :-- |
 | `laporan/create.php` | POST | Buat laporan (multipart, `bukti[]` opsional). |
+| `laporan/update.php` | POST | Ubah laporan milik sendiri (hanya saat status `menunggu`). |
+| `laporan/delete.php` | POST | Soft delete: sembunyikan laporan dari dashboard (data tetap tersimpan untuk audit). |
 | `laporan/list.php` | GET | Daftar laporan milik mahasiswa. |
 | `laporan/detail.php` | GET | Detail laporan milik mahasiswa (`?tiket=`). |
 | `laporan/kategori.php` | GET | Daftar kategori & unit tujuan. |
@@ -273,6 +276,7 @@ kata sandi, jalankan migrasi berikut (tidak perlu reset ulang):
 
 ```bash
 psql -U postgres -h localhost -d db_sipeka -f DB/04_migrasi_lupa_password.sql
+psql -U postgres -h localhost -d db_sipeka -f DB/05_migrasi_soft_delete_laporan.sql
 ```
 
 `DB/90_supabase_all_in_one.sql` adalah versi **alternatif all-in-one** untuk
