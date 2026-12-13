@@ -6,6 +6,8 @@
 // POST /backend/api/ulasan/saya.php  Body JSON: { "isi": "3-500 karakter", "id_laporan": 12 | null }
 //      id_laporan (opsional) = penanganan yang diulas: harus laporan milik sendiri berstatus selesai.
 //      -> 201 { "message", "id_ulasan" }
+// POST /backend/api/ulasan/saya.php  Body JSON: { "ubah": true, "id_ulasan": 7, "isi": "3-500 karakter" }
+//      -> ubah ulasan MILIK SENDIRI
 // POST /backend/api/ulasan/saya.php  Body JSON: { "hapus": true, "id_ulasan": 7 }
 //      -> hapus ulasan MILIK SENDIRI (balasan pada ulasan itu ikut terhapus)
 //
@@ -33,6 +35,43 @@ if (!empty($in['hapus'])) {
         json_out(['message' => 'Ulasan tidak ditemukan atau bukan milik Anda'], 404);
     }
     json_out(['message' => 'Ulasan dihapus.']);
+}
+
+// ---------- ubah (hanya milik sendiri, hanya mahasiswa) ----------
+if (!empty($in['ubah'])) {
+    if ($user['role'] !== 'mahasiswa') {
+        json_out(['message' => 'Hanya mahasiswa yang dapat mengubah ulasan.'], 403);
+    }
+
+    $id = (int)($in['id_ulasan'] ?? 0);
+    if ($id <= 0) {
+        json_out(['message' => 'id_ulasan wajib diisi'], 400);
+    }
+
+    $isi = trim((string)($in['isi'] ?? ''));
+    if (panjang_teks($isi) < 3 || panjang_teks($isi) > 500) {
+        json_out(['message' => 'Ulasan harus 3-500 karakter'], 400);
+    }
+
+    try {
+        $st = $pdo->prepare(
+            'UPDATE ulasan
+                SET isi_ulasan = :isi, updated_at = now()
+              WHERE id_ulasan = :id AND id_user = :u'
+        );
+        $st->execute([':isi' => $isi, ':id' => $id, ':u' => $user['id_user']]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23514') {
+            json_out(['message' => 'Ulasan tidak memenuhi aturan validasi'], 400);
+        }
+        throw $e;
+    }
+
+    if ($st->rowCount() === 0) {
+        json_out(['message' => 'Ulasan tidak ditemukan atau bukan milik Anda'], 404);
+    }
+
+    json_out(['message' => 'Ulasan diperbarui.']);
 }
 
 // ---------- tulis (hanya mahasiswa) ----------

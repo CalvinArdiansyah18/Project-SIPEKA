@@ -112,7 +112,10 @@ async function initUlasanPage() {
             <div class="review-item__foot">
                 <span class="review-item__date">${escapeHtml(relativeTime(u.waktu))}</span>
                 <span class="review-item__actions">
-                    ${u.milik_saya ? `<button type="button" class="review-item__hapus" data-hapus-ulasan="${u.id_ulasan}">Hapus</button>` : ''}
+                    ${u.milik_saya ? `
+                        <button type="button" class="review-item__edit" data-edit-ulasan="${u.id_ulasan}">Edit</button>
+                        <button type="button" class="review-item__hapus" data-hapus-ulasan="${u.id_ulasan}">Hapus</button>
+                    ` : ''}
                     <button type="button" class="review-item__balas" data-toggle-balas="${u.id_ulasan}">
                         Balas${u.jumlah_balasan ? ` (${u.jumlah_balasan})` : ''}
                     </button>
@@ -187,6 +190,57 @@ async function initUlasanPage() {
             }
             return;
         }
+        const editUlasan = e.target.closest('[data-edit-ulasan]');
+        if (editUlasan) {
+            const id = Number(editUlasan.dataset.editUlasan);
+            const artikel = daftar.querySelector(`#ulasan-${id}`);
+            if (!artikel) return;
+            const teksEl = artikel.querySelector('.review-item__text');
+            if (!teksEl || artikel.querySelector('.review-edit-box')) return;
+
+            const kotak = document.createElement('div');
+            kotak.className = 'review-edit-box';
+            kotak.innerHTML = `
+                <textarea class="form-input" rows="3" maxlength="500">${escapeHtml(teksEl.textContent)}</textarea>
+                <div class="review-reply-box__aksi">
+                    <button type="button" class="btn-primary btn-inline" data-simpan-edit="${id}">Simpan</button>
+                    <button type="button" class="btn-ghost" data-batal-edit="${id}">Batal</button>
+                </div>`;
+            teksEl.replaceWith(kotak);
+            kotak.querySelector('textarea').focus();
+            return;
+        }
+
+        const simpanEdit = e.target.closest('[data-simpan-edit]');
+        if (simpanEdit) {
+            const id = Number(simpanEdit.dataset.simpanEdit);
+            const artikel = daftar.querySelector(`#ulasan-${id}`);
+            const ta = artikel ? artikel.querySelector('.review-edit-box textarea') : null;
+            const teks = ta ? ta.value.trim() : '';
+
+            if (teks.length < 3) {
+                showToast('Ulasan minimal 3 karakter.', 'error');
+                return;
+            }
+
+            simpanEdit.disabled = true;
+            try {
+                await window.sipekaAPI.ubahUlasan(id, teks);
+                showToast('Ulasan diperbarui.', 'success');
+                await muatDaftar();
+            } catch (err) {
+                showToast(err.message || 'Gagal memperbarui ulasan.', 'error');
+                simpanEdit.disabled = false;
+            }
+            return;
+        }
+
+        const batalEdit = e.target.closest('[data-batal-edit]');
+        if (batalEdit) {
+            await muatDaftar();
+            return;
+        }
+
         const hapusBalasan = e.target.closest('[data-hapus-balasan]');
         if (hapusBalasan) {
             if (!window.confirm('Hapus balasan Anda?')) return;
