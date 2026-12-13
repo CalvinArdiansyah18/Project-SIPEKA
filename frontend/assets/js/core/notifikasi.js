@@ -18,6 +18,7 @@ Object.assign(window.sipekaAPI, {
     getUlasanPublik: (limit = 10, offset = 0, filter = {}) => apiGet('ulasan/list.php', { limit, offset, ...filter }),   // + filter waktu; juga dipakai halaman Ulasan (login -> milik_saya)
     tulisUlasan: (isi, id_laporan = null) => apiPostJson('ulasan/saya.php', { isi, id_laporan }),   // hanya mahasiswa
     getLaporanUlasan: () => apiGet('ulasan/laporan-saya.php'),                                       // penanganan selesai milik sendiri
+    ubahUlasan: (id_ulasan, isi) => apiPostJson('ulasan/saya.php', { ubah: true, id_ulasan, isi }),   // hanya mahasiswa, milik sendiri
     hapusUlasan: (id_ulasan) => apiPostJson('ulasan/saya.php', { hapus: true, id_ulasan }),
     balasUlasan: (id_ulasan, isi) => apiPostJson('ulasan/balas.php', { id_ulasan, isi }),
     hapusBalasan: (id_balasan) => apiPostJson('ulasan/balas.php', { hapus: true, id_balasan }),
